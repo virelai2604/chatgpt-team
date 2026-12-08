@@ -13,7 +13,7 @@ Run:
     pip install -r requirements.txt
     export RELAY_BASE_URL="https://ai.lafiel.me/v1"
     export RELAY_KEY="your-relay-key"
-    export AGENT_MODEL="gpt-4o-mini"
+    export AGENT_MODEL="gpt-5.5"
     uvicorn agent_server:app --host 127.0.0.1 --port 8001
 
     curl -s localhost:8001/agent/run \
@@ -31,7 +31,7 @@ from pydantic import BaseModel
 
 from relay_agent import _configure_route, is_prime, multiply
 
-_MODEL = os.getenv("AGENT_MODEL", "gpt-4o-mini")
+_MODEL = os.getenv("AGENT_MODEL", "gpt-5.5")
 _route = "unconfigured"
 
 

@@ -1,13 +1,10 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
 
-from app.api.action_schemas import RESPONSES_BODY
+from app.api.action_schemas import RESPONSES_BODY, RESPONSES_COMPACT_BODY
 from app.api.forward_openai import forward_openai_method_path, forward_openai_request
 from app.core.config import get_settings
 
@@ -58,61 +55,33 @@ async def response_input_items(response_id: str, request: Request):
     """GET /v1/responses/{response_id}/input_items (Passthrough)."""
     return await forward_openai_request(request)
 
-class ResponsesCompactRequest(BaseModel):
+@router.post("/responses/compact", openapi_extra=RESPONSES_COMPACT_BODY)
+async def responses_compact(request: Request):
     """
-    Schema for /v1/responses/compact requests.
-    Accepts minimal parameters and supports optional tools/tool_choice.
-    """
-    model: Optional[str] = Field(default=None)
-    input: Any = Field(...)
-    instructions: Optional[str] = Field(default=None)
-    max_output_tokens: Optional[int] = Field(default=None)
-    temperature: Optional[float] = Field(default=None)
-    top_p: Optional[float] = Field(default=None)
-    tools: Optional[Any] = Field(default=None)
-    tool_choice: Optional[Any] = Field(default=None)
+    POST /v1/responses/compact -- pass-through to OpenAI's compact endpoint.
 
-@router.post("/responses/compact")
-async def responses_compact(payload: ResponsesCompactRequest, request: Request):
-    """
-    POST /v1/responses/compact
-    - Builds a standard /v1/responses request dict from compact payload.
-    - Injects tools if caller omitted them and injection is enabled.
-    - Forwards to upstream.
-    - Converts upstream result into a compaction object.
-    """
-    settings = get_settings()
+    This used to be a local adapter: it rebuilt the body as a plain
+    POST /v1/responses call and relabelled the reply `response.compaction`. That
+    never compacted anything -- callers got an ordinary model reply with no
+    compaction item or `encrypted_content`, and `previous_response_id`,
+    `prompt_cache_*`, `service_tier` and `safety_identifier` were dropped.
 
-    req: Dict[str, Any] = {
-        "model": payload.model or settings.DEFAULT_MODEL,
-        "input": payload.input,
-    }
-    if payload.instructions is not None:
-        req["instructions"] = payload.instructions
-    if payload.max_output_tokens is not None:
-        req["max_output_tokens"] = payload.max_output_tokens
-    if payload.temperature is not None:
-        req["temperature"] = payload.temperature
-    if payload.top_p is not None:
-        req["top_p"] = payload.top_p
-    if payload.tools is not None:
-        req["tools"] = payload.tools
-    if payload.tool_choice is not None:
-        req["tool_choice"] = payload.tool_choice
-
-    upstream_response = await forward_openai_method_path(
+    Now the body is forwarded unchanged. The one relay addition: upstream
+    requires `model`, so DEFAULT_MODEL fills it when the caller omits it.
+    """
+    raw = await request.body()
+    try:
+        body = json.loads(raw.decode("utf-8")) if raw else {}
+    except Exception:
+        return await forward_openai_request(request)
+    if not isinstance(body, dict):
+        return await forward_openai_request(request)
+    if not body.get("model"):
+        body["model"] = get_settings().DEFAULT_MODEL
+    return await forward_openai_method_path(
         "POST",
-        "/v1/responses",
-        json_body=req,
+        "/v1/responses/compact",
+        json_body=body,
         inbound_headers=request.headers,
         request=request,
     )
-    if upstream_response.status_code != 200:
-        return upstream_response
-    try:
-        data = json.loads(upstream_response.body.decode("utf-8"))
-    except Exception:
-        return upstream_response
-    if isinstance(data, dict):
-        data["object"] = "response.compaction"
-    return JSONResponse(content=data, status_code=upstream_response.status_code)

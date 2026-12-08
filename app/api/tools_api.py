@@ -17,7 +17,7 @@ def _build_manifest() -> Dict[str, Any]:
 
     endpoints = {
         "health": ["/health", "/v1/health"],
-        "models": ["/v1/models", "/v1/models/{model}"],
+        "models": ["/v1/models", "/v1/models/{model_id}"],
         "responses": [
             "/v1/responses",
             "/v1/responses/{response_id}",
@@ -27,8 +27,10 @@ def _build_manifest() -> Dict[str, Any]:
         "responses_actions": ["/v1/actions/responses/stream"],
         "responses_compact": ["/v1/responses/compact"],
         "embeddings": ["/v1/embeddings"],
-        "images": ["/v1/images/generations", "/v1/images/edits", "/v1/images/variations"],
-        "images_actions": ["/v1/actions/images/edits", "/v1/actions/images/variations"],
+        # /v1/images/variations is served but not advertised: OpenAI marked it
+        # deprecated (spec @21ddab3, SDK images.create_variation) after July.
+        "images": ["/v1/images/generations", "/v1/images/edits"],
+        "images_actions": ["/v1/actions/images/edits"],
         "files": ["/v1/files", "/v1/files/{file_id}", "/v1/files/{file_id}/content"],
         "files_actions": ["/v1/actions/files/upload"],
         "uploads_actions": [
@@ -44,7 +46,6 @@ def _build_manifest() -> Dict[str, Any]:
         ],
         "uploads": [
             "/v1/uploads",
-            "/v1/uploads/{upload_id}",
             "/v1/uploads/{upload_id}/parts",
             "/v1/uploads/{upload_id}/complete",
             "/v1/uploads/{upload_id}/cancel",

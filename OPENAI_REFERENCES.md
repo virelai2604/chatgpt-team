@@ -4,10 +4,34 @@ Everything you need, pulled from OpenAI's GitHub and developer docs. Kept simple
 on purpose: single agent + function tools + file search. No guardrails/handoffs
 yet (add later if the project grows).
 
+> **Last refreshed 2026-12-08.** Versions checked against PyPI and GitHub tags;
+> doc links against the refreshed summaries in
+> `reference/openai/01_OpenAI_Docs_Summaries/` (developers/help.openai.com block
+> automated fetch, so open links in a browser before relying on exact wording).
+
 Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
-`openai>=3.0,<4.0`. Exception: `examples/agents/` stays on `openai>=2.45,<3.0`
-because `openai-agents` (through 0.20.0) still requires `openai<3` — install it
-in its own virtualenv.
+`openai>=3.0,<4.0` everywhere, including `examples/agents/`: `openai-agents`
+0.21.0+ declares `openai>=3.0,<4`, so the old separate-virtualenv exception is gone.
+
+### SDK status (checked on PyPI, 2026-12-08)
+
+**OpenAI Python SDK (`openai`)**
+- Current release: **3.66.0**, published 2026-12-07. The previous release, 3.65.0, was published 2026-12-05.
+- Python: >=3.10. Repo pin: `>=3.0,<4.0`.
+
+**OpenAI Agents SDK, Python (`openai-agents`)**
+- Current stable release: **0.26.2**, published 2026-12-01. Python >=3.10; requires `openai>=3.0,<4`.
+- `1.0.0-alpha.*` exists separately as GitHub tags. Do not move to it from stable without testing: v1 changes the import from `agents` to `openai_agents`.
+- Repo pin in `examples/agents`: `>=0.21,<0.22`.
+
+**Other SDKs**
+
+| Package | Current | Repo pin |
+|---|---|---|
+| `openai` (Node SDK) | v7.71.0 | — |
+| `@openai/agents` (JS) | v0.23.1 | — |
+| `mcp` (MCP Python SDK, used by `/mcp`) | 2.3.0 | `>=2.3,<3.0` |
+
 
 ---
 
@@ -19,6 +43,7 @@ in its own virtualenv.
 | `openai/openai-agents-python` | **Agents SDK** — build agents (tools, run loop) | https://github.com/openai/openai-agents-python |
 | `openai/openai-cookbook` | **Examples & guides** (notebooks) | https://github.com/openai/openai-cookbook |
 | `openai/plugins` | Codex plugins (successor to `openai/skills`) | https://github.com/openai/plugins |
+| `openai/openai-openapi` | **OpenAPI spec** — what the relay's routes are audited against | https://github.com/openai/openai-openapi |
 
 ## 2. API Platform & Developer docs
 
@@ -28,21 +53,36 @@ in its own virtualenv.
 | Developer docs (home) | All API guides | https://developers.openai.com |
 | Quickstart | First API call | https://developers.openai.com/api/docs/quickstart |
 | Models | Model ids, context, pricing | https://developers.openai.com/api/docs/models |
+| Model selection | Choosing between model tiers | https://developers.openai.com/api/docs/guides/model-selection |
+| Latest model guide | GPT-6 family; flagship `gpt-6.2-astra` | https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra |
+| Deprecations | Shutdown dates — check before pinning a model | https://developers.openai.com/api/docs/deprecations |
 | Function calling | Tools/schemas | https://developers.openai.com/api/docs/guides/function-calling |
 | File search (RAG) | Vector-store grounding | https://developers.openai.com/api/docs/guides/tools-file-search |
 | Embeddings | text-embedding-3-* | https://developers.openai.com/api/docs/guides/embeddings |
-| Agents SDK guide | Define & run agents | https://developers.openai.com/api/docs/guides/agents |
-| Agents SDK (Python API ref) | Class/method reference | https://openai.github.io/openai-agents-python/ |
+| Agents SDK guide | Define & run agents | https://developers.openai.com/api/docs/guides/agents/sdk |
+| Agents SDK quickstart | First agent | https://developers.openai.com/api/docs/guides/agents/quickstart |
+| Agents SDK (Python API ref) | Class/method reference (0.x) | https://openai.github.io/openai-agents-python/ |
+| Agents SDK v1 (beta) | Codex-harness rewrite; imports move to `openai_agents` | https://openai.github.io/openai-agents-python/beta/v1/ |
+| Agents API (hosted) | Server-side agents, sessions, environments — a different product from the SDK | https://developers.openai.com/api/docs/guides/agents-api/overview |
+| Plugins (ChatGPT/Codex) | Replacement for Custom GPTs; this relay's `/mcp` | https://developers.openai.com/plugins/build/plugins |
 
 ## 3. Minimal Python quickstarts
 
 **Official SDK — one call:**
 ```python
 from openai import OpenAI
-client = OpenAI()                        # reads OPENAI_API_KEY from env
-r = client.responses.create(model="gpt-5.1", input="Say hi in one line.")
-print(r.output_text)
+
+client = OpenAI()  # reads OPENAI_API_KEY from env
+
+response = client.responses.create(
+    model="gpt-6.2-sol",  # current balanced model; gpt-5.1 shuts down 2027-04-01
+    input="Say hi in one line.",
+)
+
+print(response.output_text)
 ```
+
+The relay's own `DEFAULT_MODEL` is still `gpt-5.5`. That is a separate setting, so change it in `render.yaml` / `app/core/config.py` only on purpose.
 
 **Official SDK — embeddings:**
 ```python
@@ -50,9 +90,10 @@ v = client.embeddings.create(model="text-embedding-3-small", input=["hello", "wo
 print(len(v.data[0].embedding))          # 1536
 ```
 
-**Agents SDK — one agent, no guardrails/handoffs:**
+**Agents SDK — one agent, no guardrails/handoffs** (0.x API; v1 renames the
+package import to `openai_agents` and is still alpha):
 ```python
-pip install openai-agents
+pip install "openai-agents>=0.21,<1"
 ```
 ```python
 from agents import Agent, Runner, function_tool
@@ -75,26 +116,64 @@ agent = Agent(name="KB", instructions="Answer from the knowledge base.",
 
 ## 4. Cookbook notebooks most useful for this project
 
-(GitHub path — open as `github.com/openai/openai-cookbook/blob/main/<path>`)
+(GitHub path — open as `github.com/openai/openai-cookbook/blob/main/<path>`.
+Checked against the cookbook's `registry.yaml` @dad23fd, 2026-12-07. Entries
+marked *archived* there were dropped from this list; most used Chat Completions
+or now-retired models.)
 
-**Function calling / tools**
-- `examples/How_to_call_functions_with_chat_models.ipynb`
-- `examples/How_to_call_functions_for_knowledge_retrieval.ipynb`
-- `examples/responses_api/responses_api_tool_orchestration.ipynb` (multi-tool + RAG)
-
-**File search / RAG**
-- `examples/File_Search_Responses.ipynb` (RAG on PDFs via File Search)
+**Function calling / tools / file search**
+- No live replacement yet for the archived function-calling and File Search
+  notebooks — use the guides in section 2 instead.
 
 **Embeddings (your indexing/search work)**
 - `examples/Using_embeddings.ipynb`
-- `examples/Question_answering_using_embeddings.ipynb`
 - `examples/Semantic_text_search_using_embeddings.ipynb`
 - `examples/Embedding_long_inputs.ipynb` (chunking long text)
 
 **Agents SDK**
-- `examples/agents_sdk/parallel_agents.ipynb`
 - `examples/agents_sdk/building_reliable_agents_memory_compaction.ipynb`
-- `examples/Build_a_coding_agent_with_GPT-5.1.ipynb`
+- `examples/agents_sdk/session_memory.ipynb` (short-term memory with Sessions)
+- `examples/agents_sdk/agent_improvement_loop.ipynb` (traces + evals + Codex)
+
+**Agents API (hosted)**
+- `examples/agents_api/apps/data_analyst/README.md`
+
+**Evals migration**
+- `examples/evaluation/moving-from-openai-evals-to-promptfoo.md`
+
+Dropped as archived: `How_to_call_functions_with_chat_models`,
+`How_to_call_functions_for_knowledge_retrieval`,
+`responses_api/responses_api_tool_orchestration`, `File_Search_Responses`,
+`Question_answering_using_embeddings`, `agents_sdk/parallel_agents`,
+`Build_a_coding_agent_with_GPT-5.1`.
+
+## Important platform retirements
+
+### Assistants API
+
+The Assistants API was sunset on 2026-08-26 and is no longer available. Use the
+Responses API and current agent tooling. The `/assistants` and `/threads` paths
+are still in `openai-openapi` @21ddab3, marked `deprecated: true`.
+
+### OpenAI Evals
+
+The hosted OpenAI Evals API and dashboard shut down on 2026-11-30. Do not build
+new project automation against the retired Evals API.
+
+Migration references:
+- https://developers.openai.com/api/docs/guides/evals
+- `examples/evaluation/moving-from-openai-evals-to-promptfoo.md` in the cookbook. The spec's deprecation notice names Promptfoo as the replacement.
+
+### Retired or retiring — summary
+
+| Surface | Status (2026-12-08) | Use instead |
+|---|---|---|
+| Assistants API (`/assistants`, `/threads`) | Sunset 2026-08-26; no longer available | Responses API + Vector Stores, or the hosted Agents API |
+| Evals API / Dashboard Evals (`/evals*`) | Shut down 2026-11-30 | Promptfoo (cookbook guide above); graders (`/fine_tuning/alpha/graders/*`) are not deprecated |
+| Custom GPTs + custom Actions | Retire 2026-12-11; Actions do not migrate | A plugin backed by an MCP server — this relay's `/mcp` |
+| Realtime `POST /v1/realtime/sessions` | Removed from the relay (404 upstream) | Browser WebRTC with `/v1/realtime/client_secrets` |
+| Models `gpt-5`, `o3` (+ mini/nano/pro) | Shut down 2026-12-11 | `gpt-5.5` or the GPT-6 family |
+| Models `gpt-4o`, `gpt-4.1` (+ mini) | Shut down 2027-01-14 | as above |
 
 ## 5. Keep-it-simple path (personal project)
 

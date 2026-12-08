@@ -91,6 +91,36 @@ RESPONSES_BODY = _json_body(
     }
 )
 
+# --- /v1/responses/compact -------------------------------------------------
+# Source: CompactResponseMethodPublicBody (openai/openai-openapi @21ddab3).
+# Upstream requires `model`; the relay fills DEFAULT_MODEL when it is omitted,
+# so it is not marked required here. Unlike CreateResponse this body has no
+# max_output_tokens / temperature / tools: compact only compacts.
+RESPONSES_COMPACT_BODY = _json_body(
+    {
+        "type": "object",
+        "title": "CompactResponse",
+        "description": (
+            "Body for POST /v1/responses/compact. Subset of CompactResponseMethodPublicBody. "
+            "Returns a `response.compaction` resource whose `output` carries the compacted context."
+        ),
+        "properties": {
+            "model": {
+                "type": "string",
+                "description": "Model ID, e.g. gpt-5.5. Defaults to the relay's DEFAULT_MODEL when omitted.",
+            },
+            "input": {
+                "description": "The conversation to compact: a string or a Responses input-item array.",
+                "anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "object"}}],
+            },
+            "previous_response_id": {"type": "string", "description": "Compact a stored conversation instead."},
+            "instructions": {"type": "string"},
+            "prompt_cache_key": {"type": "string", "maxLength": 64},
+        },
+        "additionalProperties": True,
+    }
+)
+
 # The SSE wrapper takes the same body and forces stream=True server-side, so
 # `stream` is not advertised here — setting it would be a no-op at best.
 RESPONSES_STREAM_BODY = _json_body(

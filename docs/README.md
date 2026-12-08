@@ -30,6 +30,22 @@ date and explicit "not proven" caveats — never a claim of current runtime heal
 - [`openai_workspace_post_cleanup_project_source_verification_20260721.md`](status/openai_workspace_post_cleanup_project_source_verification_20260721.md)
 - [`p4_v2_5_6_reconciliation_20260815.md`](status/p4_v2_5_6_reconciliation_20260815.md) — P4 spec reconciled to active v2.5.6.
 
+## OpenAI docs refresh checkpoint — 2026-12-08
+
+The OpenAI reference material was re-verified on this date, and these are the files to trust for it:
+
+- `reference/openai/01_OpenAI_Docs_Summaries/`: all 17 summaries were refreshed against `openai/openai-openapi` @21ddab3, diffed against the July baseline @a327690 (162 → 261 paths, none removed).
+- [`openai_workspace_priority_links.md`](openai_workspace_priority_links.md): added model-selection links. The Evals section is now a deprecation and migration section, and the Agents SDK, Agents API and plugins paths are updated.
+- [`OPENAI_REFERENCES.md`](../OPENAI_REFERENCES.md): SDK version table, live cookbook notebooks only, and a table of retired surfaces.
+
+What changed in the relay on the same date:
+
+- New `/mcp` endpoint, replacing Custom GPT Actions, which retire 2026-12-11.
+- `/v1/responses/compact` now passes through to OpenAI.
+- `/v1/embeddings` now returns upstream error statuses instead of 200.
+
+Like `status/`, this is a dated snapshot. Re-verify before relying on any model, date or link.
+
 ## workspace/
 
 Project-split registries for the local OpenAI Workspace / OpenClaw projects
