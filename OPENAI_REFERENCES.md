@@ -132,6 +132,10 @@ Dated commit pins for referenced OpenAI upstream repositories (pointer-only; not
 - `reference/manifests/openai_upstream_pins_20260814.json`
 - `reference/openai/upstream-clone-pins-20260815.md` (batch 2: sites, node, cli, evals, tiktoken, codex, python, codex-action, plugins, developers-for-claude, developers-for-cursor, retrieval-plugin)
 - `reference/manifests/openai_upstream_pins_20260815.json`
+- `reference/manifests/openai_upstream_pins_20261208.json` **(current)** — consolidates both
+  batches into one file and refreshes every pin. 12 of the 14 repositories had moved in the
+  ~4 months the earlier pins went unrefreshed; `openai/evals` and `openai/chatgpt-retrieval-plugin`
+  were unchanged because upstream is dormant, not because verification failed.
 
 ## OpenAI Skills & Plugins Resource Pack
 

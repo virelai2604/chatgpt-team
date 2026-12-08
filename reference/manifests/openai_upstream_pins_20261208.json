@@ -1,0 +1,160 @@
+{
+  "generated": "2026-12-08",
+  "purpose": "Dated HEAD-commit pins for the OpenAI upstream repositories this repo references. Pointer-only: the repositories are NOT vendored here (see docs/policies/openai_workspace_index_exclusion_policy.md). Supersedes openai_upstream_pins_20260814.json and openai_upstream_pins_20260815.json, consolidating both into one file.",
+  "verification_method": "shallow clone (--depth 1 --filter=blob:none) of each repo, HEAD read with git rev-parse -- the method the 2026-08-15 manifest established. Cross-checked against git ls-remote refs/heads/main for all 14 repos; both agreed on every SHA. The earlier claim that cloning 'caught' a drifted ls-remote pin was a measurement-time difference, not a defect in ls-remote.",
+  "refresh_reason": "The previous pins were verified 2026-08-14/15 and went unrefreshed for nearly four months. 12 of 14 repositories have moved since.",
+  "unchanged": [
+    "openai/evals",
+    "openai/chatgpt-retrieval-plugin"
+  ],
+  "repos": [
+    {
+      "name": "openai/openai-agents-python",
+      "clone_url": "https://github.com/openai/openai-agents-python.git",
+      "default_branch": "main",
+      "pinned_commit": "aebf9960d21ec4097b8f45d540c2d73fb744904f",
+      "verified_at": "2026-12-08",
+      "register_source_id": "gh_openai_agents_python",
+      "upstream_last_commit": "2026-12-08",
+      "previous_pinned_commit": "0b93ce8faa27d4631df399fe48856b52a8fd9897",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/openai-cookbook",
+      "clone_url": "https://github.com/openai/openai-cookbook.git",
+      "default_branch": "main",
+      "pinned_commit": "dad23fd7a7d5827e37466608d5cf4a6a15e859f1",
+      "verified_at": "2026-12-08",
+      "register_source_id": "gh_openai_cookbook",
+      "upstream_last_commit": "2026-12-07",
+      "previous_pinned_commit": "4a85c3018d20ceef48bf7549450c567896501bf9",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/evals",
+      "clone_url": "https://github.com/openai/evals.git",
+      "default_branch": "main",
+      "pinned_commit": "8eac7a7de5215c907fbddc30efdaf316913eccdd",
+      "verified_at": "2026-12-08",
+      "register_source_id": "evals",
+      "upstream_last_commit": "2026-04-14",
+      "note": "Unchanged since the 2026-08-14 pin -- upstream's last commit is 2026-04-14, so this is dormancy, not a verification failure.",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/sites",
+      "clone_url": "https://github.com/openai/sites.git",
+      "default_branch": "main",
+      "pinned_commit": "7eb9d4b9cf93ad7e64aebc8a5ca70e29ec2cfb94",
+      "verified_at": "2026-12-08",
+      "upstream_last_commit": "2026-08-21",
+      "previous_pinned_commit": "9d3c7dd5e24ddd9058f5242a835c08b72b3f1069",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/openai-node",
+      "clone_url": "https://github.com/openai/openai-node.git",
+      "default_branch": "main",
+      "pinned_commit": "d69cffc5c1fac38cad5b0b62a2a4c67457ab0aaf",
+      "verified_at": "2026-12-08",
+      "register_source_id": "gh_openai_node",
+      "upstream_last_commit": "2026-12-07",
+      "previous_pinned_commit": "a3deafb5f91d21490ef25df2ffc05e6049a6820f",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/openai-cli",
+      "clone_url": "https://github.com/openai/openai-cli.git",
+      "default_branch": "main",
+      "pinned_commit": "053839d8514c9ffac381263508cdd34bc3d23c51",
+      "verified_at": "2026-12-08",
+      "upstream_last_commit": "2026-12-08",
+      "previous_pinned_commit": "3023717289fdafce3e13f06fe613fac592391d2a",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/tiktoken",
+      "clone_url": "https://github.com/openai/tiktoken.git",
+      "default_branch": "main",
+      "pinned_commit": "79dc2c0533685b893616c78160b5d9e40876e724",
+      "verified_at": "2026-12-08",
+      "upstream_last_commit": "2026-11-08",
+      "previous_pinned_commit": "08a5f3b2c987ada4fc5aa1f16c643c203fa8acaa",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/codex",
+      "clone_url": "https://github.com/openai/codex.git",
+      "default_branch": "main",
+      "pinned_commit": "1ba03545ac700b0fd79cef72ab60746caf3e71af",
+      "verified_at": "2026-12-08",
+      "upstream_last_commit": "2026-12-08",
+      "previous_pinned_commit": "22bf16a37ed45006c0226541874abd7449c29911",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/openai-python",
+      "clone_url": "https://github.com/openai/openai-python.git",
+      "default_branch": "main",
+      "pinned_commit": "606208213935df7e5c6cea1f23547fc78d42bb9f",
+      "verified_at": "2026-12-08",
+      "register_source_id": "gh_openai_python",
+      "upstream_last_commit": "2026-12-07",
+      "note": "The relay's authoritative endpoint list lives here at api_reference/openapi.transformed.yml. Its paths omit /v1 because the server URL carries it.",
+      "previous_pinned_commit": "10ee3f0da2ac6f93345c1204bd7bb1a2faa79ff2",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/codex-action",
+      "clone_url": "https://github.com/openai/codex-action.git",
+      "default_branch": "main",
+      "pinned_commit": "7c536bb5d85a1862fb9196883f1e73ac7f857114",
+      "verified_at": "2026-12-08",
+      "upstream_last_commit": "2026-12-07",
+      "previous_pinned_commit": "c385816875cc2fc8e033ed9d1cba96f8c331210e",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/plugins",
+      "clone_url": "https://github.com/openai/plugins.git",
+      "default_branch": "main",
+      "pinned_commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "verified_at": "2026-12-08",
+      "register_source_id": "gh_openai_plugins",
+      "upstream_last_commit": "2026-11-18",
+      "previous_pinned_commit": "11c74d6ba24d3a6d48f54a194cd00ef3beea18f9",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/openai-developers-for-claude",
+      "clone_url": "https://github.com/openai/openai-developers-for-claude.git",
+      "default_branch": "main",
+      "pinned_commit": "b724f1129da0eb0f4e109d6d4b03154c8b2dc484",
+      "verified_at": "2026-12-08",
+      "upstream_last_commit": "2026-11-30",
+      "previous_pinned_commit": "3c5c0debdec2695f657c5f1b99a32df6d23dd0ed",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/openai-developers-for-cursor",
+      "clone_url": "https://github.com/openai/openai-developers-for-cursor.git",
+      "default_branch": "main",
+      "pinned_commit": "24107d9612e3ac18a7d73d83bec70aed8a02b723",
+      "verified_at": "2026-12-08",
+      "upstream_last_commit": "2026-11-30",
+      "previous_pinned_commit": "9120f1f6bb47964651ab822e24b4f358e3638ae3",
+      "verification": "clone"
+    },
+    {
+      "name": "openai/chatgpt-retrieval-plugin",
+      "clone_url": "https://github.com/openai/chatgpt-retrieval-plugin.git",
+      "default_branch": "main",
+      "pinned_commit": "b28ddce58474441da332d4e15c6dd60ddaa953ab",
+      "verified_at": "2026-12-08",
+      "upstream_last_commit": "2024-04-24",
+      "note": "Unchanged since the 2026-08-15 pin -- upstream's last commit is 2024-04-24. Effectively archived.",
+      "verification": "clone"
+    }
+  ],
+  "verified_by_clone_at": "2026-12-08"
+}
