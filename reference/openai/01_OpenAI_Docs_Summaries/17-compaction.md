@@ -90,13 +90,14 @@ They interact — `context_compacted` is a named prompt-cache miss reason.
 
 ## Relevance to this repo
 
-`app/routes/responses.py` serves `POST /v1/responses/compact`, but it does **not**
-call upstream `/responses/compact`: it builds a plain `/v1/responses` request from
-`model`, `input`, `instructions`, `max_output_tokens`, `temperature`, `top_p`,
-`tools`, `tool_choice`, forwards it, and relabels the result
-`object: "response.compaction"`. So relay clients get an ordinary response (no
-`compaction` item / `encrypted_content`), and `previous_response_id`,
-`prompt_cache_*`, `service_tier` and `safety_identifier` are silently dropped.
+`app/routes/responses.py` serves `POST /v1/responses/compact` as a **pass-through**
+to upstream `/responses/compact` (fixed 2026-12-08; before that it was a local
+adapter that called plain `/v1/responses` and relabelled the reply, so nothing was
+compacted and `previous_response_id`, `prompt_cache_*`, `service_tier` and
+`safety_identifier` were dropped). The body is forwarded unchanged; the relay only
+fills `model` with `DEFAULT_MODEL` when omitted, since upstream requires it.
+Sampling params (`temperature`, `tools`, …) are not part of the compact body and
+upstream rejects them. Covered by `tests/test_endpoint_refresh.py`.
 Server-side compaction via `context_management` or `compaction_trigger` on
 `POST /v1/responses` does pass through, since that route forwards the JSON body
 as-is.

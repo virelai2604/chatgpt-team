@@ -18,7 +18,7 @@ Run:
     # Option A - through your relay:
     $env:RELAY_BASE_URL = "https://ai.lafiel.me/v1"
     $env:RELAY_KEY      = "<your relay key>"
-    $env:MODEL          = "gpt-4o-mini"      # or gpt-5.1
+    $env:MODEL          = "gpt-5.5"          # gpt-4o-mini shuts down 2027-01-14
     python review_miner.py sample_reviews.txt
 
     # Option B - direct:
@@ -98,7 +98,7 @@ def _load_reviews(path: str) -> List[str]:
 
 def main() -> None:
     path = sys.argv[1] if len(sys.argv) > 1 else "sample_reviews.txt"
-    model = os.getenv("MODEL", "gpt-4o-mini")
+    model = os.getenv("MODEL", "gpt-5.5")
     client, route = _make_client()
     reviews = _load_reviews(path)
     if not reviews:

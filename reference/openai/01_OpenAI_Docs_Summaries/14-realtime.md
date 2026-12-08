@@ -63,10 +63,10 @@ Still present in the spec: `session.update` / `session.created`, `input_audio_bu
 ## Relevance to this repo (Realtime removed from the relay)
 - The relay **no longer serves Realtime**. `app/routes/realtime.py` (the `/v1/realtime/ws` WebSocket proxy) was deleted in commit `2a3a85e` ("Remove the realtime surface…"), and the `websockets` dependency went with it. `app/api/tools_api.py` records why: `POST /v1/realtime/sessions` returned 404 upstream, and the supported shape is browser → OpenAI over WebRTC with a `/realtime/client_secrets` token. AGENTS.md says do not re-add without checking why it went.
 - The July notes about `additional_headers`, `ALLOWED_REALTIME_MODELS` and the `config.py` `REALTIME_MODEL` default are obsolete — that code is gone (`app/core/config.py` no longer reads `REALTIME_MODEL`).
-- Leftover: `.env.example.env` still sets `OPENAI_REALTIME_BETA=realtime=v1` and `REALTIME_MODEL=gpt-realtime`; nothing reads them.
+- The unused `OPENAI_REALTIME_BETA` / `REALTIME_MODEL` lines were removed from `.env.example.env` on 2026-12-08.
 - Live is not proxied either; like Realtime it is a browser/telephony-direct pattern, and `/live/sessions/{id}/content` would hit the relay proxy's `*/content` block.
 
 ## Verify / TODO
 - [ ] Confirm GPT-Live pricing, GA status and launch dates on the live models/pricing pages (web-search only).
 - [ ] Confirm whether new voice work should target Live or Realtime — the spec keeps both active.
-- [ ] Drop the stale `OPENAI_REALTIME_BETA` / `REALTIME_MODEL` lines from `.env.example.env` (outside this file's scope).
+- [x] Drop the stale `OPENAI_REALTIME_BETA` / `REALTIME_MODEL` lines from `.env.example.env` (done 2026-12-08).

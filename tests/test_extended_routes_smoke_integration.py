@@ -277,22 +277,6 @@ def test_responses_create_with_tools_no_5xx() -> None:
 
 
 @pytest.mark.integration
-def test_realtime_sessions_create_no_5xx() -> None:
-    """Realtime sessions should route; we only gate on non-5xx."""
-
-    _skip_if_no_real_key()
-
-    payload = {"model": "gpt-4.1-mini"}
-    r = requests.post(
-        f"{RELAY_BASE_URL}/v1/realtime/sessions",
-        headers=_auth_headers({"Content-Type": "application/json"}),
-        json=payload,
-        timeout=DEFAULT_TIMEOUT_S,
-    )
-    assert r.status_code < 500, f"realtime sessions returned {r.status_code}: {r.text[:400]}"
-
-
-@pytest.mark.integration
 def test_actions_videos_generations_invalid_model_no_5xx() -> None:
     """Actions videos should validate and never 5xx for invalid payloads."""
 

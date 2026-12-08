@@ -14,7 +14,7 @@ Run:
     # Route through your relay (recommended — keeps your OpenAI key server-side):
     export RELAY_BASE_URL="https://ai.lafiel.me/v1"   # your relay's /v1 base
     export RELAY_KEY="your-relay-key"                 # the key your relay checks
-    export AGENT_MODEL="gpt-4o-mini"                  # any model your relay allows
+    export AGENT_MODEL="gpt-5.5"                  # any model your relay allows
     python relay_agent.py "What is 23 * 19, and is the result prime?"
 
     # ...or call OpenAI directly (no relay):
@@ -83,7 +83,7 @@ def _configure_route() -> str:
 
 async def main() -> None:
     route = _configure_route()
-    model = os.getenv("AGENT_MODEL", "gpt-4o-mini")
+    model = os.getenv("AGENT_MODEL", "gpt-5.5")
     prompt = " ".join(sys.argv[1:]) or "What is 23 * 19, and is the result prime?"
 
     agent = Agent(

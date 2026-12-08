@@ -72,5 +72,5 @@ Clients point their SDK's `base_url`/`baseURL` at the relay instead of `https://
 ## Verify / TODO
 - Re-run the verify command to refresh the path list; spec @21ddab3 was `info.version` **2.3.0** with 261 paths on 2026-12-08.
 - GPT-6 tiering (Astra vs Sol vs Terra vs Luna) and prices are from secondary web sources only — confirm on the live models/pricing pages.
-- Relay default is `gpt-5.5` (`app/core/config.py`, `render.yaml`) — not on a shutdown list. But `examples/agents/*` and `examples/mone/*` default to `gpt-4o-mini`, which shuts down **2027-01-14**.
+- Relay default is `gpt-5.5` (`app/core/config.py`, `render.yaml`) — not on a shutdown list. `examples/agents/*` and `examples/mone/*` defaulted to `gpt-4o-mini` (shuts down **2027-01-14**); moved to `gpt-5.5` on 2026-12-08.
 - SDK versions move fast; confirm `openai` (PyPI) and `openai` (npm) at publish time.

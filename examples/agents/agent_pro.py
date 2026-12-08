@@ -15,7 +15,7 @@ search), pointing straight at OpenAI is the most reliable.
 Run:
     pip install -r requirements.txt
     export OPENAI_API_KEY="sk-..."            # or RELAY_BASE_URL + RELAY_KEY
-    export AGENT_MODEL="gpt-4o-mini"
+    export AGENT_MODEL="gpt-5.5"
     export BIFL_VECTOR_STORE_ID="vs_..."      # optional: turns on RAG grounding
     export ENABLE_WEB_SEARCH=1                # optional: turns on web search
     python agent_pro.py "What are the top complaints about our tire sealant?"
@@ -39,7 +39,7 @@ def word_count(text: str) -> int:
 
 
 def build_agent() -> Agent:
-    model = os.getenv("AGENT_MODEL", "gpt-4o-mini")
+    model = os.getenv("AGENT_MODEL", "gpt-5.5")
     tools: list = [word_count]
 
     vs = os.getenv("BIFL_VECTOR_STORE_ID")
