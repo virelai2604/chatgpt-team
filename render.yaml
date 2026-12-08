@@ -59,6 +59,14 @@ services:
       - key: RELAY_KEY
         sync: false
 
+      # -------- MCP OAuth (app/mcp_oauth.py) --------
+      # Signing key for ChatGPT's OAuth connection to /mcp. Optional: when empty,
+      # it is derived from RELAY_KEY, so rotating RELAY_KEY disconnects ChatGPT.
+      # Set a separate random value in the dashboard to decouple the two.
+      # Rotating this value signs out every OAuth connection.
+      - key: MCP_OAUTH_SECRET
+        sync: false
+
       # -------- Default models --------
       - key: DEFAULT_MODEL
         value: gpt-5.5
