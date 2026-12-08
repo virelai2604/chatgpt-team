@@ -1,6 +1,6 @@
-# Repository Guidelines – ChatGPT Team Relay (Codex Max / Custom Action Focus)
+# Repository Guidelines – ChatGPT Team Relay (Codex Max / MCP + Custom Action Focus)
 
-This AGENTS.md applies to the entire `chatgpt-team` repo. The primary goal is to use FastAPI + OpenAI APIs to power private ChatGPT Custom Actions for the owner/team, not to build a generic multi-user chat app.
+This AGENTS.md applies to the entire `chatgpt-team` repo. The primary goal is to use FastAPI + OpenAI APIs to power private ChatGPT integrations for the owner/team, not to build a generic multi-user chat app. Since 2026-12 that means the MCP server at `/mcp`, packaged as a ChatGPT plugin. It replaces Custom GPT Actions: Custom GPTs retire 2026-12-11, and their Actions do not migrate.
 
 ---
 
@@ -22,7 +22,7 @@ Scope that matters long-term:
 - repo root: `pyproject.toml`, `render.yaml`, `OPENAI_REFERENCES.md`
 - directories: `app/`, `tests/`, `static/`
 - runnable examples (NOT part of the relay app): `examples/agents/`, `examples/bifl/`, `examples/mone/`
-- OpenAI reference catalog: `reference/openai/` (`SOURCES.md`, `sources.json`, `openai-reference-manifest.jsonl`, snapshots)
+- OpenAI reference catalog: `reference/openai/` (`01_OpenAI_Docs_Summaries/`, `SOURCES.md`, `sources.json`, `openai-reference-manifest.jsonl`, snapshots)
 Ignore everything else unless explicitly requested.
 
 ---
@@ -45,14 +45,21 @@ Runtime:
 - Primary routing/action logic lives in `app/routes/` and `app/api/`.
 - Data files (SQLite, JSONL, temp artifacts) under `data/` are not part of the long-term "action relay" scope unless explicitly needed.
 
-Current endpoint surface (as of 2026-07):
-- OpenAI SDK parity: `/v1/chat/completions`, `/v1/embeddings`, `/v1/responses`, `/v1/models`, `/v1/images/*`, `/v1/files`, `/v1/batches`, `/v1/vector_stores`.
+Current endpoint surface (as of 2026-12-08; audited against `openai/openai-openapi` @21ddab3):
+- OpenAI SDK parity: `/v1/chat/completions`, `/v1/embeddings`, `/v1/responses` (including
+  `/v1/responses/compact`, a pass-through to upstream compact), `/v1/models`, `/v1/images/*`,
+  `/v1/files`, `/v1/uploads`, `/v1/batches`, `/v1/vector_stores`, `/v1/conversations`,
+  `/v1/containers`, `/v1/videos`. Every forwarded path exists in the spec. Relay-only
+  wrappers live under `/v1/actions/*`.
 - BIFL retriever (read-only): `/v1/bifl/health`, `/v1/bifl/search`, `/v1/bifl/fetch` (search needs `BIFL_VECTOR_STORE_ID`).
-- Actions-safe OpenAPI subset served at `/openapi.actions.json` (for Custom GPT import).
-  Custom GPTs retire 2026-12-11 and their Actions do not migrate to plugins.
-- MCP server at `/mcp` (`app/mcp_server.py`, Streamable HTTP, stateless): the
-  replacement ChatGPT path. Its tools call the relay's own routes in-process, so
-  add forwarding logic to the routes, never to the tools.
+- MCP server at `/mcp` (`app/mcp_server.py`, Streamable HTTP, stateless, `mcp` 2.x):
+  the primary ChatGPT path. Its tools call the relay's own routes in-process, so
+  add forwarding logic to the routes, never to the tools. Whether a ChatGPT plugin
+  can send the static relay key or needs OAuth 2.1 is still unverified. Check before
+  assuming either.
+- Actions-safe OpenAPI subset served at `/openapi.actions.json` (legacy Custom GPT
+  import). Custom GPTs retire 2026-12-11 and their Actions do not migrate to plugins.
+  Keep it accurate, but do not grow it.
 - Health at `/v1/health`. Auth is relay-key based (`RELAY_KEY`); the real `OPENAI_API_KEY` stays server-side.
 
 Removed, deliberately — do not re-add without checking why they went:
@@ -62,8 +69,13 @@ Removed, deliberately — do not re-add without checking why they went:
   connecting to OpenAI directly over WebRTC using a token minted from
   `/v1/realtime/client_secrets` — not a server-side proxy hop. Removing it also freed the
   `websockets` dependency, which existed only for that route.
-- **Sora video routes as Actions.** Still served, but withdrawn from
-  `actions_openapi_groups` ahead of the September shutdown (`deprecated: true` upstream).
+- **Sora video routes as Actions or MCP tools.** Still served for direct callers, but
+  withdrawn from `actions_openapi_groups` and not exposed over `/mcp`. Upstream marks
+  every `/videos*` path `deprecated: true`. The September 2026 shutdown date has passed,
+  yet the paths are still in the spec @21ddab3, so treat them as unreliable.
+- **Image variations as Actions or MCP tools.** `/v1/images/variations` is still served,
+  but it was withdrawn from the Actions groups on 2026-12-08. Upstream deprecated it after
+  July 2026 (spec and SDK `images.create_variation`).
 
 Assumptions:
 - This repository is a private glue layer between ChatGPT and OpenAI APIs on behalf of the owner.
@@ -78,17 +90,24 @@ When generating or checking anything related to OpenAI APIs, models, tools, SDKs
 1) OpenAI platform docs (primary):
 - https://platform.openai.com/docs/
 - API reference: https://platform.openai.com/docs/api-reference/
-- GPTs & Actions: https://platform.openai.com/docs/gpts/actions
+- Plugins (MCP-backed, the replacement for GPTs): https://developers.openai.com/plugins/build/plugins
+- GPTs & Actions (legacy, retiring 2026-12-11): https://platform.openai.com/docs/gpts/actions
 
 2) Official OpenAI GitHub repos (secondary):
 - Python SDK: https://github.com/openai/openai-python
 - OpenAPI spec: https://github.com/openai/openai-openapi
 
 3) In-repo reference catalog (tertiary, provenance-stamped, preferred over the PDF):
+- `reference/openai/01_OpenAI_Docs_Summaries/` — 17 topic summaries, last refreshed
+  2026-12-08. Start here. Each file's frontmatter, and `manifest.jsonl`, records
+  `pull_status`: `fetched` (from a fetchable GitHub source), `web_verified` (confirmed
+  by web search only), or `summary_only`.
 - `reference/openai/SOURCES.md` + `sources.json` — top-20 sources (docs + repos).
-- `reference/openai/openai-reference-manifest.jsonl` — accession ledger (`pull_status`: `fetched` vs `summary_only`).
+- `reference/openai/openai-reference-manifest.jsonl` — older accession ledger for the snapshots below (`pull_status`: `fetched` vs `summary_only`).
 - Snapshots under `reference/openai/{workspace-agents,cookbook,apps-sdk,file-search,agents-sdk,tools-skills,github-openai}/`.
-- Note: `summary_only` snapshots are NOT authoritative — `developers.openai.com` blocks automated fetch; verify against the live URL before relying on exact fields.
+- Note: `summary_only` and `web_verified` entries are NOT authoritative. `developers.openai.com`
+  and `help.openai.com` block automated fetch, so verify against the live URL before
+  relying on exact fields.
 
 Conflict rule:
 1) Website
@@ -131,13 +150,14 @@ Maintain:
 
 ## Project Overview
 
-This repo is a FastAPI relay and automation layer between ChatGPT / GPT Actions and OpenAI APIs.
+This repo is a FastAPI relay and automation layer between ChatGPT (an MCP plugin, plus legacy GPT Actions) and OpenAI APIs.
 
 Main components:
 - `app/main.py` — FastAPI entrypoint.
 - `app/routes/` — HTTP routes, including Custom Action endpoints.
 - `app/api/` — forwarding logic to OpenAI (or the relay provider), tools integration.
 - `app/core/config.py` — environment variables, timeouts, default models.
+- `app/mcp_server.py` — the `/mcp` MCP server: tool definitions only; tools call the routes.
 - `app/api/tools_api.py` — serves `/v1/manifest` and `/openapi.actions.json`,
   the curated Actions schema. Both are generated from the live routes; there is
   no checked-in OpenAPI file to maintain.
@@ -145,12 +165,13 @@ Main components:
 
 ---
 
-## Custom Action Focus
+## ChatGPT Integration Focus (MCP tools first, Actions legacy)
 
-Goal: expose private ChatGPT Custom Actions powered by this relay.
+Goal: expose private ChatGPT capabilities powered by this relay. New capabilities go to
+MCP tools on `/mcp`. Custom GPT Actions stop working 2026-12-11.
 
 Principles:
-- Each Action = a clear API surface:
+- Each MCP tool or Action = a clear API surface:
   - Validate input.
   - Call upstream (OpenAI / other tools).
   - Return a clean, typed response.
@@ -158,7 +179,17 @@ Principles:
   - Avoid writing to DB unless explicitly requested.
   - Avoid long-running background jobs unless supported and documented.
 
-When implementing or changing an Action:
+When implementing or changing an MCP tool:
+1) Make the HTTP route work first (in `app/routes/`), with its own tests. The tool must
+   call that route through the in-process client in `app/mcp_server.py`; never put
+   upstream URLs or forwarding logic in a tool.
+2) Register the tool in `build_mcp_server()` with a title and `ToolAnnotations`. Every tool
+   currently declares `readOnlyHint: true` / `destructiveHint: false`; a tool that writes
+   or deletes must say so, and needs explicit owner sign-off first.
+3) Do not expose deprecated upstream endpoints as tools (see "Removed, deliberately").
+4) Update `EXPECTED_TOOLS` and add cases in `tests/test_mcp_server.py`.
+
+When implementing or changing an Action (legacy; avoid adding new ones):
 1) Add/update route in `app/routes/actions.py` (or a clearly named module).
 2) If the Action should be visible to ChatGPT, add its path to the right group in
    `_build_manifest()` in `app/api/tools_api.py` and list that group in
@@ -166,6 +197,7 @@ When implementing or changing an Action:
    live schema, so a route that is not in a listed group will not appear.
    Do NOT create a checked-in OpenAPI file — the previous one drifted to 32
    declared paths against 59 served, 6 of which did not exist, and was deleted.
+   Every manifest path must be served; `tests/test_endpoint_refresh.py` enforces it.
 3) Add/update tests in `tests/` that cover:
    - Happy path.
    - Common error cases.

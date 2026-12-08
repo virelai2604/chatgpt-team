@@ -12,7 +12,8 @@ Priority order, highest first:
 
 1. **Platform docs** — <https://platform.openai.com/docs/api-reference/>
 2. **Official GitHub** — `openai/openai-python`, `openai/openai-openapi`
-3. **In-repo catalog** — `reference/openai/` (provenance-stamped; see `SOURCES.md`)
+3. **In-repo catalog** — `reference/openai/`, starting with `01_OpenAI_Docs_Summaries/`
+   (refreshed 2026-12-08; check each file's `pull_status`)
 4. Third-party anything
 
 If a lower tier disagrees with a higher one, say so explicitly instead of quietly
@@ -36,7 +37,9 @@ Two traps when comparing it to this relay's routes:
 
 - **Realtime** (`/v1/realtime/*`, WS proxy) — 404s upstream; the supported pattern is a
   `client_secrets` mint plus a *browser* WebRTC connection, not a server proxy hop.
-- **Sora video routes as Actions** — deprecated upstream; still served for direct
-  callers, deliberately withdrawn from `actions_openapi_groups`.
+- **Sora video routes as Actions or MCP tools** — deprecated upstream; still served for
+  direct callers, deliberately withdrawn from `actions_openapi_groups` and `/mcp`.
+- **Image variations as Actions or MCP tools** — deprecated upstream after July 2026;
+  same treatment.
 
 Check `AGENTS.md` for why before reviving either.

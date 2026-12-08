@@ -50,6 +50,12 @@ return StreamingResponse(
 
 ## Exposing a route to ChatGPT
 
+Prefer an MCP tool in `app/mcp_server.py`. Custom GPT Actions retire 2026-12-11. A tool
+calls the route in-process and never talks to OpenAI directly. It needs `ToolAnnotations`
+and a case in `tests/test_mcp_server.py`.
+
+For the legacy Actions document:
+
 1. Add the path to the right group in `_build_manifest()` (`app/api/tools_api.py`) and
    list that group in `meta.actions_openapi_groups`.
 2. Write ops need a `requestBody` via `openapi_extra=` — Actions builds the call from the
