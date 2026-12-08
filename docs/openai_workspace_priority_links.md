@@ -1,12 +1,14 @@
 # OpenAI Workspace Priority References
 
+Last verified: **2026-12-08**
+
 ## Purpose
 
 Curated official OpenAI references relevant to the ChatGPT Team relay, local retrieval architecture, recurring eval maintenance, Agent Skills, MCP planning, and deployment controls.
 
 This is a navigation document only. It does not replace live official documentation and must not be treated as proof of current API behavior.
 
-Last refreshed **2026-12-08** against the refreshed summaries in `reference/openai/01_OpenAI_Docs_Summaries/`. Links marked *(not fetched)* follow OpenAI's URL pattern but were not confirmed; `developers.openai.com` blocks automated fetch.
+Checked against the refreshed summaries in `reference/openai/01_OpenAI_Docs_Summaries/`. Links marked *(not fetched)* follow OpenAI's URL pattern but were not confirmed; `developers.openai.com` blocks automated fetch.
 
 ## Change Detection
 
@@ -14,16 +16,13 @@ Last refreshed **2026-12-08** against the refreshed summaries in `reference/open
 - https://developers.openai.com/api/docs/deprecations
 - https://developers.openai.com/api/docs/guides/latest-model
 
-## Models and Model Selection
+## Models and Prompting
 
 - https://developers.openai.com/api/docs/models
 - https://developers.openai.com/api/docs/guides/model-selection
-- https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra — start here; the GPT-6 family (Astra / Sol / Terra / Luna) is current, and `gpt-6.2-astra` is the spec's example model
-- https://developers.openai.com/api/docs/models/gpt-6.2-astra *(not fetched)*
-- https://developers.openai.com/api/docs/guides/prompt-guidance
-- https://openai.com/index/practical-guide-building-gpt-6/
-- https://developers.openai.com/api/docs/guides/upgrading-to-gpt-5p5 — the relay's `DEFAULT_MODEL` is `gpt-5.5`
-- https://developers.openai.com/api/docs/deprecations — `gpt-5`/`o3` shut down 2026-12-11; `gpt-4o`/`gpt-4.1` on 2027-01-14
+- https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra
+- https://developers.openai.com/api/docs/guides/prompting
+- https://developers.openai.com/api/docs/guides/model-guidance
 
 ## Responses and Retrieval
 
@@ -39,16 +38,13 @@ Last refreshed **2026-12-08** against the refreshed summaries in `reference/open
 - https://developers.openai.com/api/docs/guides/retrieval
 - https://developers.openai.com/api/docs/api-reference/vector-stores
 
-## Evals: Deprecated — Migrate
+## Evals Migration
 
-The hosted **Evals API and Dashboard Evals shut down on 2026-11-30**. The spec marks every `/evals*` operation `deprecated: true` and names Promptfoo as the replacement. Do not build new eval maintenance on them.
+The hosted OpenAI Evals API/dashboard shut down on 2026-11-30.
+Keep these links for migration/reference only.
 
+- https://developers.openai.com/api/docs/guides/evals
 - https://developers.openai.com/api/docs/deprecations
-- https://github.com/openai/openai-cookbook/blob/main/examples/evaluation/moving-from-openai-evals-to-promptfoo.md — migration guide
-- https://github.com/openai/evals — the open-source framework is just a repo, so the shutdown does not affect it (dormant upstream)
-- https://developers.openai.com/api/docs/guides/graders — graders (`/fine_tuning/alpha/graders/*`) are **not** deprecated
-
-Legacy, kept for reading old runs only: `guides/evals`, `guides/evaluation-getting-started`, `guides/evaluation-best-practices`, `guides/agent-evals`, `guides/trace-grading`, `api-reference/evals`.
 
 ## Skills, Tools, and MCP
 
@@ -81,12 +77,6 @@ Legacy, kept for reading old runs only: `guides/evals`, `guides/evaluation-getti
 - https://help.openai.com/en/collections/5688074-chatgpt-enterprise-and-edu
 - https://help.openai.com/en/articles/6825453-chatgpt-release-notes
 
-## Prompting and Model Guidance
-
-- https://developers.openai.com/api/docs/guides/prompting
-- https://developers.openai.com/api/docs/guides/latest-model
-- https://developers.openai.com/api/docs/guides/model-guidance
-
 ## Platform and API Surface
 
 - https://developers.openai.com/api/docs/overview
@@ -103,10 +93,15 @@ Legacy, kept for reading old runs only: `guides/evals`, `guides/evaluation-getti
 
 - https://developers.openai.com/api/docs/guides/agents/sdk
 - https://developers.openai.com/api/docs/guides/agents/quickstart
-- https://openai.github.io/openai-agents-python/ — 0.x docs (stable: 0.26.2 on PyPI)
-- https://openai.github.io/openai-agents-python/beta/v1/ — v1 beta: Codex harness, imports move from `agents` to `openai_agents`
+- https://openai.github.io/openai-agents-python/
 - https://github.com/openai/openai-agents-python
-- https://github.com/openai/openai-agents-js — `@openai/agents` 0.23.1
+
+## SDKs and CLI
+
+- https://developers.openai.com/api/docs/libraries
+- https://github.com/openai/openai-python
+- https://github.com/openai/openai-agents-python
+- https://github.com/openai/openai-agents-js
 
 ## Agents API (hosted)
 
