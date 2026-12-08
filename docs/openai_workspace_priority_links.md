@@ -17,7 +17,8 @@ Last refreshed **2026-12-08** against the refreshed summaries in `reference/open
 ## Models and Model Selection
 
 - https://developers.openai.com/api/docs/models
-- https://developers.openai.com/api/docs/guides/latest-model — start here; the GPT-6 family (Astra / Sol / Terra / Luna) is current, and `gpt-6.2-astra` is the spec's example model
+- https://developers.openai.com/api/docs/guides/model-selection
+- https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra — start here; the GPT-6 family (Astra / Sol / Terra / Luna) is current, and `gpt-6.2-astra` is the spec's example model
 - https://developers.openai.com/api/docs/models/gpt-6.2-astra *(not fetched)*
 - https://developers.openai.com/api/docs/guides/prompt-guidance
 - https://openai.com/index/practical-guide-building-gpt-6/
@@ -100,6 +101,8 @@ Legacy, kept for reading old runs only: `guides/evals`, `guides/evaluation-getti
 
 ## Agents SDK
 
+- https://developers.openai.com/api/docs/guides/agents/sdk
+- https://developers.openai.com/api/docs/guides/agents/quickstart
 - https://openai.github.io/openai-agents-python/ — 0.x docs (stable: 0.26.2 on PyPI)
 - https://openai.github.io/openai-agents-python/beta/v1/ — v1 beta: Codex harness, imports move from `agents` to `openai_agents`
 - https://github.com/openai/openai-agents-python

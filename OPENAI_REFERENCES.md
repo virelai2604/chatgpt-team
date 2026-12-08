@@ -13,13 +13,25 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 `openai>=3.0,<4.0` everywhere, including `examples/agents/`: `openai-agents`
 0.21.0+ declares `openai>=3.0,<4`, so the old separate-virtualenv exception is gone.
 
-| Package | Current (2026-12-08) | Repo pin |
+### SDK status (checked on PyPI, 2026-12-08)
+
+**OpenAI Python SDK (`openai`)**
+- Current release: **3.66.0**, published 2026-12-07. The previous release, 3.65.0, was published 2026-12-05.
+- Python: >=3.10. Repo pin: `>=3.0,<4.0`.
+
+**OpenAI Agents SDK, Python (`openai-agents`)**
+- Current stable release: **0.26.2**, published 2026-12-01. Python >=3.10; requires `openai>=3.0,<4`.
+- `1.0.0-alpha.*` exists separately as GitHub tags. Do not move to it from stable without testing: v1 changes the import from `agents` to `openai_agents`.
+- Repo pin in `examples/agents`: `>=0.21,<0.22`.
+
+**Other SDKs**
+
+| Package | Current | Repo pin |
 |---|---|---|
-| `openai` (Python SDK) | v3.66.0 (2026-12-07) | `>=3.0,<4.0` |
-| `openai-agents` (Python) | 0.26.2 stable on PyPI; v1.0.0-alpha.5 is a GitHub tag only | `examples/agents`: `>=0.21,<0.22` |
 | `openai` (Node SDK) | v7.71.0 | — |
 | `@openai/agents` (JS) | v0.23.1 | — |
-| `mcp` (MCP Python SDK, for `/mcp`) | 2.3.0 | `>=2.3,<3.0` |
+| `mcp` (MCP Python SDK, used by `/mcp`) | 2.3.0 | `>=2.3,<3.0` |
+
 
 ---
 
@@ -41,12 +53,14 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 | Developer docs (home) | All API guides | https://developers.openai.com |
 | Quickstart | First API call | https://developers.openai.com/api/docs/quickstart |
 | Models | Model ids, context, pricing | https://developers.openai.com/api/docs/models |
-| Latest model guide | Which model to start from (GPT-6 family) | https://developers.openai.com/api/docs/guides/latest-model |
+| Model selection | Choosing between model tiers | https://developers.openai.com/api/docs/guides/model-selection |
+| Latest model guide | GPT-6 family; flagship `gpt-6.2-astra` | https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra |
 | Deprecations | Shutdown dates — check before pinning a model | https://developers.openai.com/api/docs/deprecations |
 | Function calling | Tools/schemas | https://developers.openai.com/api/docs/guides/function-calling |
 | File search (RAG) | Vector-store grounding | https://developers.openai.com/api/docs/guides/tools-file-search |
 | Embeddings | text-embedding-3-* | https://developers.openai.com/api/docs/guides/embeddings |
-| Agents SDK guide | Define & run agents | https://developers.openai.com/api/docs/guides/agents |
+| Agents SDK guide | Define & run agents | https://developers.openai.com/api/docs/guides/agents/sdk |
+| Agents SDK quickstart | First agent | https://developers.openai.com/api/docs/guides/agents/quickstart |
 | Agents SDK (Python API ref) | Class/method reference (0.x) | https://openai.github.io/openai-agents-python/ |
 | Agents SDK v1 (beta) | Codex-harness rewrite; imports move to `openai_agents` | https://openai.github.io/openai-agents-python/beta/v1/ |
 | Agents API (hosted) | Server-side agents, sessions, environments — a different product from the SDK | https://developers.openai.com/api/docs/guides/agents-api/overview |
@@ -57,10 +71,18 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 **Official SDK — one call:**
 ```python
 from openai import OpenAI
-client = OpenAI()                        # reads OPENAI_API_KEY from env
-r = client.responses.create(model="gpt-5.5", input="Say hi in one line.")  # relay DEFAULT_MODEL; gpt-5.1 shuts down 2027-04-01
-print(r.output_text)
+
+client = OpenAI()  # reads OPENAI_API_KEY from env
+
+response = client.responses.create(
+    model="gpt-6.2-sol",  # current balanced model; gpt-5.1 shuts down 2027-04-01
+    input="Say hi in one line.",
+)
+
+print(response.output_text)
 ```
+
+The relay's own `DEFAULT_MODEL` is still `gpt-5.5`. That is a separate setting, so change it in `render.yaml` / `app/core/config.py` only on purpose.
 
 **Official SDK — embeddings:**
 ```python
@@ -125,11 +147,28 @@ Dropped as archived: `How_to_call_functions_with_chat_models`,
 `Question_answering_using_embeddings`, `agents_sdk/parallel_agents`,
 `Build_a_coding_agent_with_GPT-5.1`.
 
-## Retired or retiring — do not build on these
+## Important platform retirements
+
+### Assistants API
+
+The Assistants API was sunset on 2026-08-26 and is no longer available. Use the
+Responses API and current agent tooling. The `/assistants` and `/threads` paths
+are still in `openai-openapi` @21ddab3, marked `deprecated: true`.
+
+### OpenAI Evals
+
+The hosted OpenAI Evals API and dashboard shut down on 2026-11-30. Do not build
+new project automation against the retired Evals API.
+
+Migration references:
+- https://developers.openai.com/api/docs/guides/evals
+- `examples/evaluation/moving-from-openai-evals-to-promptfoo.md` in the cookbook. The spec's deprecation notice names Promptfoo as the replacement.
+
+### Retired or retiring — summary
 
 | Surface | Status (2026-12-08) | Use instead |
 |---|---|---|
-| Assistants API (`/assistants`, `/threads`) | Deprecated in the spec; shutdown was scheduled 2026-08-26 | Responses API + Vector Stores, or the hosted Agents API |
+| Assistants API (`/assistants`, `/threads`) | Sunset 2026-08-26; no longer available | Responses API + Vector Stores, or the hosted Agents API |
 | Evals API / Dashboard Evals (`/evals*`) | Shut down 2026-11-30 | Promptfoo (cookbook guide above); graders (`/fine_tuning/alpha/graders/*`) are not deprecated |
 | Custom GPTs + custom Actions | Retire 2026-12-11; Actions do not migrate | A plugin backed by an MCP server — this relay's `/mcp` |
 | Realtime `POST /v1/realtime/sessions` | Removed from the relay (404 upstream) | Browser WebRTC with `/v1/realtime/client_secrets` |
