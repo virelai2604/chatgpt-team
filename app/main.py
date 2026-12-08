@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
+from typing import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,6 +13,7 @@ from app.api.sse import router as sse_router
 from app.api.tools_api import router as tools_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.mcp_server import mount_mcp
 from app.middleware.p4_orchestrator import P4OrchestratorMiddleware
 from app.middleware.relay_auth import RelayAuthMiddleware
 from app.routes.register_routes import register_routes
@@ -34,9 +37,18 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings)
 
+    holder: dict = {}
+
+    @contextlib.asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        # The MCP session manager needs a running task group for /mcp requests.
+        async with holder["mcp"].run():
+            yield
+
     app = FastAPI(
         title="chatgpt-team-relay",
         version="0.1.0",
+        lifespan=lifespan,
     )
 
     # CORS
@@ -78,6 +90,10 @@ def create_app() -> FastAPI:
     # SSE streaming endpoints (non-Actions + Actions wrapper)
     app.include_router(sse_router)
     app.include_router(sse_actions_router)
+
+    # MCP server at /mcp: the replacement for the Custom GPT Actions path, which
+    # retires on 2026-12-11. Guarded by RelayAuthMiddleware like every /v1 route.
+    holder["mcp"] = mount_mcp(app)
 
     # Static assets. RelayAuthMiddleware has always exempted /static/ (relay_auth.py:46)
     # but nothing ever mounted it, so every path under it 404'd — including the plugin

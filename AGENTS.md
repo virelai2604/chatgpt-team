@@ -49,6 +49,10 @@ Current endpoint surface (as of 2026-07):
 - OpenAI SDK parity: `/v1/chat/completions`, `/v1/embeddings`, `/v1/responses`, `/v1/models`, `/v1/images/*`, `/v1/files`, `/v1/batches`, `/v1/vector_stores`.
 - BIFL retriever (read-only): `/v1/bifl/health`, `/v1/bifl/search`, `/v1/bifl/fetch` (search needs `BIFL_VECTOR_STORE_ID`).
 - Actions-safe OpenAPI subset served at `/openapi.actions.json` (for Custom GPT import).
+  Custom GPTs retire 2026-12-11 and their Actions do not migrate to plugins.
+- MCP server at `/mcp` (`app/mcp_server.py`, Streamable HTTP, stateless): the
+  replacement ChatGPT path. Its tools call the relay's own routes in-process, so
+  add forwarding logic to the routes, never to the tools.
 - Health at `/v1/health`. Auth is relay-key based (`RELAY_KEY`); the real `OPENAI_API_KEY` stays server-side.
 
 Removed, deliberately — do not re-add without checking why they went:
