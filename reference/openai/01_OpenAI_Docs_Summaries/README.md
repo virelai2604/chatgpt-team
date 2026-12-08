@@ -30,11 +30,15 @@ fact is:
 `source_urls` list — open it and reconcile before acting on a
 current/model/API/pricing/availability/connector/tool detail.
 
-> Example of drift caught during authoring (2026-07-12, via live web search):
-> the API flagship is **GPT-5.5** ($5.00 / $30.00 per 1M), the **GPT-5.6**
-> family (Sol / Terra / Luna) shipped, and **GPT-5.4** remains available — none
-> of which matches older assumptions. Treat every model/pricing line as
-> perishable.
+> Example of drift caught during authoring:
+> - **2026-07-12:** the API flagship was **GPT-5.5**, and the **GPT-5.6** family
+>   (Sol / Terra / Luna) had shipped.
+> - **2026-12-08 refresh:** the **GPT-6** family (Astra / Sol / Terra / Luna) is
+>   now in the spec, with `gpt-6.2-astra` as the example model. gpt-5, o3 and
+>   others shut down 2026-12-11; gpt-4o and gpt-4.1 shut down 2027-01-14. Custom
+>   GPTs (and with them Custom GPT Actions) retire 2026-12-11.
+>
+> Treat every model/pricing line as perishable.
 
 ## Provenance legend (`pull_status` in each file's frontmatter)
 
@@ -44,33 +48,37 @@ current/model/API/pricing/availability/connector/tool detail.
 | `web_verified` | Doc site is not directly fetchable here, but key facts were confirmed via live web search on the authoring date. Still verify the exact wording at `source_urls`. |
 | `summary_only` | Doc site blocked automated fetch (`platform`/`developers`/`help` return 403 from this environment). Body is a best-effort summary — **open `source_urls` in a browser and reconcile.** |
 
-## Fetchability note (authoring environment, 2026-07-12)
+## Fetchability note (authoring environment, re-checked 2026-12-08)
 
 - ✅ `raw.githubusercontent.com` / `github.com/openai/*` — fetchable.
 - ❌ `platform.openai.com`, `developers.openai.com`, `help.openai.com`,
   `openai.com` — return HTTP 403 to automated fetch. Facts from these were
   cross-checked via web search (`web_verified`) or flagged `summary_only`.
+- The 2026-12-08 refresh diffed `openai/openai-openapi` @21ddab3 against the
+  July baseline @a327690 (162 → 261 paths, none removed), and checked SDK tags
+  openai-python v3.66.0, openai-node v7.71.0, openai-agents-python v0.26.2 /
+  v1.0.0-alpha.5, openai-agents-js v0.23.1.
 
 ## Contents
 
-| # | File | pull_status |
+| # | File | pull_status (2026-12-08) |
 |---|---|---|
-| 01 | `01-chatgpt-projects.md` | see file |
-| 02 | `02-chatgpt-capabilities-overview.md` | see file |
-| 03 | `03-prompt-guidance.md` | see file |
-| 04 | `04-agent-skills.md` | see file |
-| 05 | `05-openai-platform.md` | see file |
-| 06 | `06-responses-api.md` | see file |
-| 07 | `07-file-search.md` | see file |
-| 08 | `08-vector-stores.md` | see file |
-| 09 | `09-tools-and-connectors.md` | see file |
-| 10 | `10-evals.md` | see file |
-| 11 | `11-embeddings.md` | see file |
-| 12 | `12-apps-sdk.md` | see file |
-| 13 | `13-agents-sdk.md` | see file |
-| 14 | `14-realtime.md` | see file |
-| 15 | `15-api-keys-projects-organizations.md` | see file |
-| 16 | `16-prompt-caching.md` | see file |
-| 17 | `17-compaction.md` | see file |
+| 01 | `01-chatgpt-projects.md` | `web_verified` |
+| 02 | `02-chatgpt-capabilities-overview.md` | `web_verified` |
+| 03 | `03-prompt-guidance.md` | `web_verified` |
+| 04 | `04-agent-skills.md` | `fetched` |
+| 05 | `05-openai-platform.md` | `fetched` |
+| 06 | `06-responses-api.md` | `fetched` |
+| 07 | `07-file-search.md` | `fetched` |
+| 08 | `08-vector-stores.md` | `fetched` |
+| 09 | `09-tools-and-connectors.md` | `web_verified` |
+| 10 | `10-evals.md` | `fetched` |
+| 11 | `11-embeddings.md` | `fetched` |
+| 12 | `12-apps-sdk.md` | `web_verified` |
+| 13 | `13-agents-sdk.md` | `fetched` |
+| 14 | `14-realtime.md` | `fetched` |
+| 15 | `15-api-keys-projects-organizations.md` | `fetched` |
+| 16 | `16-prompt-caching.md` | `fetched` |
+| 17 | `17-compaction.md` | `fetched` |
 
 See `manifest.jsonl` for machine-readable provenance (one row per summary).

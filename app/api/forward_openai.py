@@ -425,10 +425,23 @@ async def forward_embeddings_create(
         raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}: {e}") from e
 
     # Even for non-2xx, OpenAI returns JSON error bodies; pass through as dict when possible.
+    # Non-2xx is raised with the upstream status so the route cannot report it as 200.
     try:
-        return resp.json()
+        payload = resp.json()
     except Exception:
-        return {"status_code": resp.status_code, "body": resp.text}
+        payload = {"status_code": resp.status_code, "body": resp.text}
+    if resp.status_code >= 400:
+        raise UpstreamJSONError(resp.status_code, payload)
+    return payload
+
+
+class UpstreamJSONError(Exception):
+    """A non-2xx upstream reply, carrying OpenAI's own status and JSON body."""
+
+    def __init__(self, status_code: int, payload: Any) -> None:
+        super().__init__(f"upstream returned {status_code}")
+        self.status_code = status_code
+        self.payload = payload
 
 
 # Back-compat/private aliases referenced by older SSE wiring (avoid import-time crashes).

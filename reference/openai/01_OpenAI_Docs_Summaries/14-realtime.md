@@ -6,57 +6,67 @@ source_urls:
   - https://platform.openai.com/docs/guides/realtime
   - https://developers.openai.com/api/docs/guides/realtime-websocket
   - https://developers.openai.com/api/docs/guides/realtime-webrtc
+  - https://developers.openai.com/api/docs/guides/voice-sip
+  - https://developers.openai.com/api/docs/guides/live-prompting
+  - https://developers.openai.com/api/docs/models/gpt-live-1.1
+  - https://developers.openai.com/api/reference/resources/live/methods/create
+  - https://openai.com/index/introducing-gpt-live-1-in-the-api/
+  - https://openai.com/index/introducing-gpt-realtime/
   - https://github.com/openai/openai-openapi
   - https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml
-  - https://openai.com/index/introducing-gpt-realtime/
-  - https://github.com/openai/openai-cookbook
-fetched: 2026-07-12
-fetch_method: openapi.yaml fetched via raw.githubusercontent (81040 lines, grepped for realtime paths/objects/events); model name + transports web-searched (platform docs 403-blocked)
-pull_status: web_verified
-verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nE '/realtime|Realtime[A-Za-z]+:|session\.update|response\.create'
+fetched: 2026-12-08
+fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — /realtime/* and new /live/* operations, Live* schemas, ModelIdsLive, realtime model enums + x-openai-enum-deprecations, event-type strings, webhook names — diffed against the July baseline (a327690). GPT-Live launch date, pricing and Live-vs-Realtime positioning web-searched (developers.openai.com / openai.com blocked to automated fetch). Relay facts read from the working tree (git log, app/api/tools_api.py).
+pull_status: fetched
+verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nE '^  /(realtime|live)/|gpt-live-1|gpt-realtime-2\.1'
 ---
 
-# Realtime
+# Realtime (and Live)
 
-> Provenance: Spec-level facts (paths, schema objects, event names) come from the fetched openai-openapi `openapi.yaml`; the current model name and transport list are web-searched because `platform.openai.com/docs/guides/realtime` returns 403 to fetch.
+> Provenance: Paths, schemas, model enums, shutdown dates and event names come from the openai-openapi spec (@21ddab3) fetched 2026-12-08. GPT-Live launch timing, pricing and the "Live vs Realtime" framing are web-searched (secondary/doc-snippet sources) and flagged where used. The July version's relay section described `app/routes/realtime.py`, which no longer exists.
 
 ## What it is
-The Realtime API is OpenAI's low-latency, event-driven interface for **speech-to-speech** (and speech-to-text) interaction with a realtime model. Instead of a request/response REST call, the client opens a persistent connection, streams audio (and text) up, and receives streamed audio/text/transcript deltas back. It is aimed at production voice agents: barge-in/interruption handling, server-side VAD, function calling, and phone integration.
+The **Realtime API** is OpenAI's low-latency, event-driven interface for speech-to-speech (and speech-to-text) with a realtime model: open a persistent connection, stream audio/text up, receive audio/text/transcript deltas back. Since July a second voice API exists alongside it — the **Live API** (`/live/sessions`, models `gpt-live-1` / `gpt-live-1.1`) — which separates the voice front-end from task execution via **delegation** (see below). Realtime is **not** deprecated: all nine `/realtime/*` paths remain, none marked `deprecated`.
 
-## Transports (WebSocket / WebRTC) & sessions
-The spec + docs describe three transports; pick by where the audio originates:
-- **WebRTC** — browser/client-side audio. The peer connection handles mic capture and playback; app/server events are exchanged over a WebRTC data channel. Auth uses a short-lived client secret (ephemeral token) rather than the raw API key. Spec: `POST /realtime/client_secrets` (`RealtimeCreateClientSecretRequest/Response`).
-- **WebSocket** — server-to-server. You manually manage the input audio buffer, sending base64-encoded audio as JSON events and handling audio deltas yourself. This is the transport the relay in this repo proxies.
-- **SIP / native telephony** — inbound phone calls; spec exposes `POST /realtime/calls`, plus `/realtime/calls/{call_id}/accept|hangup|refer|reject` and the `realtime.call.incoming` webhook.
+## Transports & sessions (Realtime)
+- **WebRTC** — browser/client audio; auth with a short-lived client secret from `POST /realtime/client_secrets`. `POST /realtime/calls` creates a WebRTC call and returns the SDP answer.
+- **WebSocket** — server-to-server; you manage the input audio buffer (base64 audio as JSON events).
+- **SIP** — inbound phone calls: `/realtime/calls/{call_id}/accept|hangup|refer|reject` + the `realtime.call.incoming` webhook. Per the voice-SIP guide (web search), **outbound** SIP calling is a Live API feature, not Realtime.
 
-Realtime-related **paths** confirmed in `openapi.yaml`:
-`/realtime/calls`, `/realtime/calls/{call_id}/{accept,hangup,refer,reject}`, `/realtime/client_secrets`, `/realtime/sessions`, `/realtime/transcription_sessions`, `/realtime/translations/client_secrets`.
+Realtime paths in the spec (unchanged set since July): `/realtime/calls`, `/realtime/calls/{call_id}/{accept,hangup,refer,reject}`, `/realtime/client_secrets`, `/realtime/sessions`, `/realtime/transcription_sessions`, `/realtime/translations/client_secrets`.
 
-**Schema objects** (sample): `RealtimeSessionCreateRequest`, `RealtimeSessionCreateResponse`, `RealtimeSessionCreateRequestGA`, `RealtimeCallCreateRequest`, `RealtimeCreateClientSecretRequest/Response`, `RealtimeTranscriptionSessionCreateRequest`, `RealtimeAudioFormats`, `RealtimeConversationItem`, and a `RealtimeBetaClientEvent*` family. A **session** is created (or configured via `session.update`) with fields like `model`, modalities, voice, audio formats, turn_detection, tools, and instructions.
+## Live API (new since July — `/live/sessions`)
+From the spec (tag `Live`):
 
-## Current model name (verified 2026-07-12)
-- The stable/GA model **alias is `gpt-realtime`** — this is what the openapi examples use (`"model":"gpt-realtime"`) and what this repo defaults to.
-- As of **July 2026 the newest realtime models are `gpt-realtime-2.1` and `gpt-realtime-2.1-mini`** (announced ~2026-07-06, ~25% P95 latency reduction). The older `gpt-4o-realtime-preview` line still exists but is superseded; `gpt-realtime`/`gpt-realtime-mini` (dated snapshots `gpt-realtime-2025-08-28`, `gpt-realtime-mini-2025-10-06`, etc.) remain valid.
-- Net: use `gpt-realtime` as the safe current alias; `gpt-realtime-2.1` is the latest capability tier. NOT `gpt-4o-realtime-preview` anymore.
+| Endpoint | What it does |
+|---|---|
+| `POST /live/sessions` | Create a session: `transport.type: webrtc` + SDP offer → 201 with SDP answer; or `transport.type: sip` + E.164 `destination` + per-call trunk credentials → **places an outbound call** (201 does not mean answered). Ringing capped at 3 min, connected calls at 2 h. Retry with care — a retry can place a second call. |
+| `POST /live/sessions/{id}/accept` | Accept an **incoming** SIP call (session type `live`, model, startup config). |
+| `POST /live/sessions/{id}/reject` · `/refer` · `/hangup` | Reject, transfer ("Transfer call"), or hang up. |
+| `POST /live/sessions/{id}/fork` | Fork a **stored** session onto a new WebRTC connection. |
+| `GET /live/sessions/{id}/content` | Download a stored session recording — stereo WAV, input audio left / output audio right. Requires the session to have started with `store: true` (default `false`). |
 
-## Key events (session.update, input_audio_buffer, response.create, etc.)
-Confirmed present as event-type strings in `openapi.yaml`. Client→server and server→client events include:
-- **Session:** `session.update` (client sets/updates config), `session.created` (server ack).
-- **Input audio buffer (WS):** `input_audio_buffer.append`, `input_audio_buffer.commit`, `input_audio_buffer.clear`.
-- **Conversation:** `conversation.item.create` (inject a text/audio/function-output item).
-- **Response:** `response.create` (request a model turn), `response.done` (turn complete), streamed deltas `response.output_audio.delta` (and legacy `response.audio.delta`), plus transcript/text delta events.
-The connection is fully duplex: the server pushes deltas continuously while the client can send `input_audio_buffer.append` / interruption events at any time.
+- Session ids are opaque `live_…`. Call progress is monitored over a **sideband WebSocket** attached to the session id (`/v1/live/sessions/{id}/attach`, named in the spec's `x-oaiMeta`; not a REST path). Inbound calls arrive via the `live.call.incoming` webhook.
+- Session config (`LiveSessionCreateParams`): `model`, `instructions` (frontend), `input` (≤128 text messages of history), `audio`, `delegation`, `triggers`, `store`, `client`, `safety_identifier`; media sessions add `wake_policy` and `idle_timeout_s`.
+- **Delegation**: omitted/`client` → your backend handles delegated tasks from delegation events; `responses` → a Responses model (own instructions + tools) runs them; `decisions` → the Decisions API. This is the structural difference from Realtime, where the voice model itself is the agent (third-party comparison; consistent with the schema).
+- Event names are `session.*` / `transport.*` / `decision.*` (e.g. `session.start`, `session.update`, `session.output_audio.delta`, `session.input_transcript.delta`, `session.delegation.created`, `transport.ringing`, `transport.answered`, `transport.dtmf.received`) — **not** the Realtime event names.
+- Web-searched (verify): GPT-Live-1 API launch post dated 2026-09-10; GPT-Live-1.1 billed per minute (~$0.05 active, ~$0.02 standby) with backend model/tool usage billed separately; Live models only available via the Live sessions endpoint.
 
-## Relevance to this repo (app/routes/realtime.py; websockets additional_headers note; REALTIME_MODEL env)
-- `app/routes/realtime.py` implements a **WebSocket relay**: it accepts a client WS at `/v1/realtime/ws?model=...&session_id=...`, validates the model against `ALLOWED_REALTIME_MODELS`, then opens an upstream WS to `{ws_base}/v1/realtime?model=...&session_id=...` and bidirectionally pipes text frames.
-- **`additional_headers` (not `extra_headers`)**: the upstream connect uses `ws_connect(url, additional_headers=headers, subprotocols=...)` (realtime.py:399). This is deliberate — the Python `websockets` library **renamed `extra_headers` → `additional_headers` in v14+** (new asyncio client). `pyproject.toml` pins `websockets>=15,<17` with a comment documenting exactly this dependency. Using `extra_headers` on websockets 15+ would raise `TypeError`. Note: the old `chatgpt_baseline.md` snapshot still showed the OLD `extra_headers` form and would have broken against the pinned websockets version. That snapshot has since been deleted for exactly this reason; `app/routes/realtime.py` is the only correct source.
-- **`REALTIME_MODEL` env:** `DEFAULT_REALTIME_MODEL = os.getenv("REALTIME_MODEL", "gpt-realtime")` (realtime.py:36). `.env.example.env` and `render.yaml` set `REALTIME_MODEL=gpt-realtime`. Note an inconsistency: `app/core/config.py:325` defaults `REALTIME_MODEL` to the older `gpt-4o-realtime-preview`, so the effective default depends on which loader path runs — worth reconciling.
-- Upstream auth passes through the client `Authorization` header or falls back to `OPENAI_API_KEY`, and sets `OpenAI-Beta: realtime=v1` (`OPENAI_REALTIME_BETA`, realtime.py:34/392). Subprotocols advertised: `openai-realtime-v1`, `realtime`.
-- `ALLOWED_REALTIME_MODELS` = {`gpt-realtime`, `gpt-realtime-2025-08-28`, `gpt-realtime-mini`, `gpt-realtime-mini-2025-10-06`, `gpt-realtime-mini-2025-12-15`}. This set does NOT yet include `gpt-realtime-2.1` / `gpt-realtime-2.1-mini` — a request for the newest tier would be rejected until added.
+## Current model names (spec @21ddab3, 2026-12-08)
+- Realtime session `model` enum now includes **`gpt-realtime-2.1`** and **`gpt-realtime-2.1-mini`** (absent from the July spec; July's mention was web-only), plus `gpt-realtime`, `gpt-realtime-1.5`, `gpt-realtime-2`, `gpt-realtime-mini(-2025-10-06/-2025-12-15)`, legacy `gpt-4o(-mini)-realtime-preview*`, and `gpt-audio-1.5` / `gpt-audio-mini*`. Spec examples now use `gpt-realtime-2.1`.
+- **Shutdowns**: `gpt-realtime-2025-08-28`, `gpt-realtime-mini-2025-12-15`, `gpt-audio-mini-2025-12-15` → **2027-01-20**. The Speech API's `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts*` shut down **2027-01-06**; the spec says to migrate to `gpt-realtime-2.1-mini` via Realtime.
+- Live: `gpt-live-1`, `gpt-live-1.1` (example). Transcription enum adds `gpt-live-transcribe` and `gpt-transcribe`.
+- Net: `gpt-realtime-2.1` is the spec's default example; `gpt-realtime` remains a valid alias.
+
+## Key events (Realtime)
+Still present in the spec: `session.update` / `session.created`, `input_audio_buffer.append|commit|clear`, `conversation.item.create`, `response.create`, `response.done`, `response.output_audio.delta` (legacy `response.audio.delta`), transcript/text deltas. Full-duplex: the server streams deltas while the client can append audio or interrupt at any time.
+
+## Relevance to this repo (Realtime removed from the relay)
+- The relay **no longer serves Realtime**. `app/routes/realtime.py` (the `/v1/realtime/ws` WebSocket proxy) was deleted in commit `2a3a85e` ("Remove the realtime surface…"), and the `websockets` dependency went with it. `app/api/tools_api.py` records why: `POST /v1/realtime/sessions` returned 404 upstream, and the supported shape is browser → OpenAI over WebRTC with a `/realtime/client_secrets` token. AGENTS.md says do not re-add without checking why it went.
+- The July notes about `additional_headers`, `ALLOWED_REALTIME_MODELS` and the `config.py` `REALTIME_MODEL` default are obsolete — that code is gone (`app/core/config.py` no longer reads `REALTIME_MODEL`).
+- Leftover: `.env.example.env` still sets `OPENAI_REALTIME_BETA=realtime=v1` and `REALTIME_MODEL=gpt-realtime`; nothing reads them.
+- Live is not proxied either; like Realtime it is a browser/telephony-direct pattern, and `/live/sessions/{id}/content` would hit the relay proxy's `*/content` block.
 
 ## Verify / TODO
-- [ ] Re-fetch `platform.openai.com/docs/guides/realtime` (currently 403) to confirm the canonical transport/event wording rather than relying on web-search summaries.
-- [ ] Confirm whether `gpt-realtime-2.1` / `gpt-realtime-2.1-mini` should be added to `ALLOWED_REALTIME_MODELS` and whether it becomes the default.
-- [ ] Reconcile the two `REALTIME_MODEL` defaults (`gpt-realtime` in realtime.py vs `gpt-4o-realtime-preview` in config.py:325).
-- [ ] The GA session schema `RealtimeSessionCreateRequestGA` vs beta `RealtimeSessionCreateRequest` suggests a beta→GA migration; verify which shape the relay's clients send.
-- [ ] Optional: pull a concrete cookbook realtime example (openai-cookbook) for canonical event sequencing.
+- [ ] Confirm GPT-Live pricing, GA status and launch dates on the live models/pricing pages (web-search only).
+- [ ] Confirm whether new voice work should target Live or Realtime — the spec keeps both active.
+- [ ] Drop the stale `OPENAI_REALTIME_BETA` / `REALTIME_MODEL` lines from `.env.example.env` (outside this file's scope).

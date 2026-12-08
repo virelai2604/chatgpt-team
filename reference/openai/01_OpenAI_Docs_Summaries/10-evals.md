@@ -7,71 +7,77 @@ source_urls:
   - https://raw.githubusercontent.com/openai/evals/main/README.md
   - https://platform.openai.com/docs/guides/evals
   - https://github.com/openai/openai-openapi
-fetched: 2026-07-12
-fetch_method: curl of raw README.md + raw openapi.yaml (grepped); WebSearch cross-check (docs guide is 403-blocked)
+  - https://developers.openai.com/api/docs/deprecations
+  - https://community.openai.com/t/deprecation-notice-evals-will-be-shut-down-on-november-30th-2026/1385537
+  - https://github.com/openai/openai-cookbook/blob/main/examples/evaluation/moving-from-openai-evals-to-promptfoo.md
+fetched: 2026-12-08
+fetch_method: openai-openapi master @21ddab3 parsed with python-yaml and diffed against the 2026-07-14 baseline (all /evals* and /fine_tuning/alpha/graders/* operations, CreateEvalRequest, CreateEvalRunRequest, Grader* schemas); openai/evals README re-fetched raw (HEAD 8eac7a7, unchanged); openai-cookbook @dad23fd blobless clone for registry.yaml + the Promptfoo migration guide; WebSearch for the deprecations-page timeline (developers.openai.com is blocked to automated fetch).
 pull_status: fetched
-verify: README fetched verbatim; /evals paths confirmed present in openai-openapi spec (6 path definitions).
+verify: grep -n "Evals API for November 30, 2026" openapi.yaml  # every /evals* operation now carries deprecated: true
 ---
 
 # Evals
 
-> Provenance: "Evals" spans two distinct things sharing a name — the open-source `openai/evals` Python framework (README fetched verbatim from raw.githubusercontent.com) and the OpenAI Platform Evals API (endpoint definitions confirmed by grepping the fetched `openai-openapi/openapi.yaml`); the hosted docs guide itself is 403-blocked and was cross-checked via WebSearch only.
+> Provenance: Endpoint list and deprecation text come from `openai-openapi` @`21ddab3` (fetched 2026-12-08), diffed against July; the read-only date (2026-10-31) and announcement date (2026-06-03) are **web-verified only** (WebSearch summary of the developers.openai.com deprecations page and an OpenAI community notice). The `openai/evals` README was re-fetched and is unchanged since July.
 
 ## What it is
 
 Two separate surfaces, easy to conflate:
 
-1. **`openai/evals`** — an open-source (MIT) Python framework + Git-LFS registry of benchmark evals, run locally with the `oaieval` CLI. This is the older, code-first surface.
-2. **Platform Evals API / Dashboard** — a hosted product with REST endpoints (`/evals`, runs, output items) and a UI, using structured graders instead of Python. The README banner explicitly points here: "You can now configure and run Evals directly in the OpenAI Dashboard."
+1. **`openai/evals`** — open-source (MIT) Python framework + Git-LFS registry, run locally with `oaieval`. Code-first; unaffected by the platform shutdown (it is just a repo), but its README still points users to the now-retired Dashboard Evals.
+2. **Platform Evals API / Dashboard** — hosted product (`/evals`, runs, output items) with structured graders. **Deprecated; shutdown scheduled 2026-11-30 — that date has passed as of this refresh.** OpenAI's stated replacement is **Promptfoo**.
 
-Both aim at the same goal — measuring how well a model / LLM system performs on a task — but the API surfaces below are not interchangeable.
+## Status change since July (most important)
+
+- Spec @21ddab3 marks **every** `/evals*` operation `deprecated: true` with: "Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026. Migrate to Promptfoo." (link: `developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo`).
+- Web-verified timeline: deprecation announced **2026-06-03**; existing evals **read-only from 2026-10-31**; dashboard + API shutdown **2026-11-30**. Secondary sources say eval-workflow graders are included and that saved prompts / Agent Builder share the same date (the spec independently confirms saved prompts: "OpenAI scheduled the shutdown of saved prompts for November 30, 2026").
+- The July file's "UNVERIFIED third-party deprecation claim" is now **confirmed** by the spec.
+- **Not verified:** whether `/evals` calls now return errors (no API key used here).
 
 ## Open-source framework (openai/evals) — from fetched README
 
-Verbatim opening definition:
+README on `main` (HEAD `8eac7a7`) is unchanged since July. Key facts:
 
-> "Evals provide a framework for evaluating large language models (LLMs) or systems built using LLMs. We offer an existing registry of evals to test different dimensions of OpenAI models and the ability to write your own custom evals for use cases you care about. You can also use your data to build private evals..."
+- `pip install evals`; **Python 3.9** minimum; needs `OPENAI_API_KEY`. Dev: clone + `pip install -e .`.
+- Registry in **Git-LFS** (`git lfs fetch --all && git lfs pull`, or `--include=evals/registry/data/${eval}`).
+- Two authoring paths: YAML + JSON model-graded evals (no code) and custom Python evals; Completion Function Protocol for chains / tool-using agents.
+- Contribution rule (verbatim): "Please note that we are currently not accepting evals with custom code!"
+- Optional Snowflake logging; W&B integration; MIT licence.
+- Banner still reads "You can now configure and run Evals directly in the OpenAI Dashboard" — stale given the shutdown.
 
-Key facts pulled directly from the README (`main`):
+## Platform Evals API (deprecated) — endpoints from spec
 
-- **Install / run locally:** `pip install evals`; requires **Python 3.9** minimum; needs `OPENAI_API_KEY`. To develop evals, clone and `pip install -e .`.
-- **Registry / data:** stored via **Git-LFS**. Populate with `git lfs fetch --all && git lfs pull` (populates pointer files under `evals/registry/data`); can fetch a single eval with `git lfs fetch --include=evals/registry/data/${your eval}`.
-- **Two authoring paths:** basic / model-graded evals via **YAML + JSON data only, no code** (`docs/eval-templates.md`, `docs/build-eval.md`); custom-logic evals in Python (`docs/custom-eval.md`).
-- **Completion Function Protocol** (`docs/completion-fns.md`) — for "more advanced use cases like prompt chains or tool-using agents."
-- **Contribution constraint (verbatim):** "Please note that we are currently not accepting evals with custom code! While we ask you to not submit such evals at the moment, you can still submit model-graded evals with custom model-graded YAML files."
-- Optional result logging to a **Snowflake** DB (`SNOWFLAKE_ACCOUNT`, `_DATABASE`, `_USERNAME`, `_PASSWORD`); W&B integration mentioned.
-- **License:** MIT. Contributing means licensing eval logic + data under MIT; "OpenAI reserves the right to use this data in future service improvements."
-- Starter guide: cookbook.openai.com "Getting Started with OpenAI Evals".
+All operations below are `deprecated: true` @21ddab3. **One structural change vs July:** cancel moved off the run path.
 
-## Platform Evals API (create eval / runs / graders) — verify endpoints from spec
+| Path | Method → operationId | Change vs July |
+|------|----------------------|----------------|
+| `/evals` | GET `listEvals` / POST `createEval` | deprecated |
+| `/evals/{eval_id}` | GET `getEval` / POST `updateEval` / DELETE `deleteEval` | deprecated |
+| `/evals/{eval_id}/runs` | GET `getEvalRuns` / POST `createEvalRun` | deprecated |
+| `/evals/{eval_id}/runs/{run_id}` | GET `getEvalRun` / DELETE `deleteEvalRun` | **POST `cancelEvalRun` removed here** |
+| `/evals/{eval_id}/runs/{run_id}/cancel` | POST `cancelEvalRun` | **NEW** ("Cancel an ongoing evaluation run.") |
+| `/evals/{eval_id}/runs/{run_id}/output_items` | GET `getEvalRunOutputItems` | deprecated |
+| `/evals/{eval_id}/runs/{run_id}/output_items/{output_item_id}` | GET `getEvalRunOutputItem` | deprecated |
 
-`/evals` paths **are present** in the fetched `openai-openapi/openapi.yaml` (`master`). Two OpenAPI tags exist: **`Evals`** ("Manage and run evals in the OpenAI platform.") and **`Graders`** ("Manage and run graders in the OpenAI platform."). Confirmed path + operation definitions (line numbers in fetched spec):
+Request shapes unchanged since July:
+- `CreateEvalRequest.data_source_config` ∈ `custom` | `logs` | `stored_completions`.
+- `CreateEvalRequest.testing_criteria[]` ∈ `label_model`, `string_check`, `text_similarity`, **`python`**, `score_model` (the `python` grader was already present in July but omitted from the old summary). Graders reference data as `{{item.var}}` and model output as `{{sample.output_text}}`.
+- `CreateEvalRunRequest.data_source` ∈ `jsonl` | `completions` | `responses`.
 
-| Path | Method → operationId | Purpose (from spec summary) |
-|------|----------------------|------------------------------|
-| `/evals` | GET `listEvals` / POST `createEval` | List evals for a project / create an eval structure |
-| `/evals/{eval_id}` | GET `getEval` / POST `updateEval` / DELETE `deleteEval` | Retrieve / update / delete an eval |
-| `/evals/{eval_id}/runs` | GET `getEvalRuns` / POST `createEvalRun` | List runs / kick off a run |
-| `/evals/{eval_id}/runs/{run_id}` | GET `getEvalRun` / POST `cancelEvalRun` / DELETE `deleteEvalRun` | Retrieve / cancel / delete a run |
-| `/evals/{eval_id}/runs/{run_id}/output_items` | GET `getEvalRunOutputItems` | List per-sample graded output items |
-| `/evals/{eval_id}/runs/{run_id}/output_items/{output_item_id}` | GET `getEvalRunOutputItem` | Retrieve a single output item |
+**Graders outside Evals:** `/fine_tuning/alpha/graders/run` (`runGrader`) and `/fine_tuning/alpha/graders/validate` (`validateGrader`) are **not** marked deprecated in the spec. Grader schemas present: `GraderStringCheck`, `GraderTextSimilarity`, `GraderLabelModel`, `GraderScoreModel`, `GraderPython`, `GraderMulti`. Whether the 2026-11-30 shutdown reaches these fine-tuning grader endpoints is **unverified** (one secondary source says graders are included).
 
-**createEval** summary (verbatim from spec): "An evaluation is a set of testing criteria and the config for a data source, which dictates the schema of the data used in the evaluation. After creating an evaluation, you can run it on different models and model parameters. We support several types of graders and datasources."
+## Migration path: Promptfoo (from fetched cookbook guide)
 
-**createEvalRun** summary (verbatim): "Kicks off a new run for a given evaluation, specifying the data source, and what model configuration to use to test. The datasource will be validated against the schema specified in the config of the evaluation."
-
-**Graders** — grader `type` values seen in spec examples: `string_check`, `text_similarity`, `label_model`, `score_model` (plus a separate `/fine_tuning/alpha/graders/run` → `runGrader` endpoint for standalone grader execution). WebSearch corroborates these as the platform grader families (deterministic string check, similarity metric like rouge_l/fuzzy_match, and model-based label/score grading).
-
-Model of the API (from spec + WebSearch): an **eval** = reusable dataset-schema + testing criteria (graders); an **eval run** = execution of that eval against a data source with a chosen model config, producing graded **output items**.
+Cookbook "Moving from OpenAI Evals to Promptfoo" (`registry.yaml` date 2026-06-03): "OpenAI is winding down the Evals product and recommends Promptfoo". Mapping: eval → `promptfooconfig.yaml`; graders/testing criteria → Promptfoo assertions/metrics; runs → `promptfoo eval -c promptfooconfig.yaml --no-cache`, view with `promptfoo view`, check config with `promptfoo validate config -c ...`. Migration is **manual** ("does not require an OpenAI Evals export feature"); similarity and LLM-judge graders must be re-validated because scores may differ. Several newer cookbook entries (`registry.yaml` @dad23fd) use Promptfoo for agent evals.
 
 ## Relevance to this repo (quality gates for relay/agent outputs)
 
-- The **Platform Evals API** is the natural fit for automated quality gates on relay/agent outputs: define an eval once (schema + graders), then POST runs in CI against candidate model/prompt configs and read back pass/fail `output_items`. `string_check`/`text_similarity` graders suit deterministic relay checks; `label_model`/`score_model` graders suit open-ended judgment (LLM-as-judge) over agent responses.
-- The **open-source framework** is heavier (Git-LFS registry, Snowflake logging, Python) and is better for offline benchmark-style regression suites than for lightweight inline gating.
-- Grader semantics (eq/ilike, similarity thresholds, passing labels) map cleanly onto "does the relayed output meet criteria X" gate checks.
+- Do **not** build relay quality gates on the Platform Evals API — it is past its shutdown date. The relay has no `/v1/evals` route (not in `app/routes/`), so nothing to remove.
+- For CI gates on relay/agent output, use Promptfoo (config file in-repo, runs in CI) or plain pytest assertions in `tests/`. Promptfoo `assert` types cover the same deterministic (string/similarity) and LLM-judge cases the old graders did.
+- `openai/evals` remains usable offline for benchmark-style regression suites but is heavy (Git-LFS, Python 3.9-era tooling).
 
 ## Verify / TODO
 
-- [ ] The hosted guide `platform.openai.com/docs/guides/evals` and `developers.openai.com` are **403-blocked** — grader request/response field schemas (e.g. exact `RunGraderRequest`) were not read in full, only inferred from spec examples. Confirm against live API reference when access is available.
-- [ ] A third-party blog (qaskills.sh, via WebSearch) claims the hosted Evals platform is being **deprecated** (read-only ~Oct 31 2026, shutdown ~Nov 30 2026). **UNVERIFIED** — not corroborated by any official OpenAI source fetched here, and the `/evals` endpoints remain fully defined in the current spec. Do not rely on this until confirmed officially.
-- [ ] Confirm current minimum Python version and whether `pip install evals` still tracks the active registry (README on `main` as of 2026-07-12 states Python 3.9).
+- [ ] Confirm current behaviour of `/v1/evals*` (expected: shut down) and whether `/fine_tuning/alpha/graders/*` survived, against the live deprecations page (`developers.openai.com/api/docs/deprecations`, blocked here).
+- [ ] The 2026-10-31 read-only date and "graders included" scope are web-search-derived; reconcile in a browser.
+- [ ] Watch for `openai/evals` README/archival changes now that the hosted product it advertises is gone.

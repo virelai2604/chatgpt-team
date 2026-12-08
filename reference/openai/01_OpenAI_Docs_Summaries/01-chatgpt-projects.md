@@ -4,77 +4,87 @@ title: ChatGPT Projects
 category: openai_docs
 source_urls:
   - https://help.openai.com/en/articles/10169521-projects-in-chatgpt
+  - https://help.openai.com/en/articles/6825453-chatgpt-release-notes
+  - https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes
+  - https://help.openai.com/en/articles/11487775-connectors-in-chatgpt
+  - https://help.openai.com/en/articles/20001256-plugins-in-chatgpt
   - https://openai.com/index/more-ways-to-work-with-your-team/
   - https://x.com/OpenAI/status/1963329936368046111
   - https://chatgpt.com/pricing/
-fetched: 2026-07-12
-fetch_method: web search (help.openai.com / openai.com / chatgpt.com return 403 to automated fetch here; facts cross-checked via WebSearch)
+fetched: 2026-12-08
+fetch_method: WebSearch only (incl. domain-restricted searches on help.openai.com / openai.com). help.openai.com, openai.com and chatgpt.com still return 403 to automated fetch here, so facts come from Help Center / release-notes search snippets, not snapshots.
 pull_status: web_verified
-verify: Re-check per-plan file caps (Plus shows 20 vs 25 across OpenAI pages), Free availability, and the exact connector list — all are rollout/availability facts and drift often.
+verify: Re-check per-plan file and collaborator caps, the Feb 2026 Sources tab and Aug 2026 memory-switch behaviour, and which apps can be added as project sources — all rollout facts that drift.
 ---
 
 # ChatGPT Projects
 
-> Provenance: web-verified via WebSearch on 2026-07-12 (OpenAI Help Center, the openai.com "more ways to work with your team" post, and OpenAI's own X announcement). The primary help.openai.com and chatgpt.com pages are 403 to automated fetch here, so wording was confirmed indirectly, not snapshotted. Treat availability and numeric caps as perishable.
+> Provenance: web-verified via WebSearch on 2026-12-08 against Help Center snippets (Projects article, ChatGPT and Business release notes, Apps/Plugins articles). The primary pages are 403 to automated fetch here, so wording was confirmed indirectly, not snapshotted. Treat availability and numeric caps as perishable.
 
 ## What it is
 Projects are workspaces in ChatGPT that keep everything for a long-running effort
-in one place: grouped chats ("project chats"), uploaded reference files, and
-custom instructions. Conversations started inside a project share context with
-that project's files and instructions, so ChatGPT stays on-topic without
-re-priming each chat.
+in one place: grouped chats, reference **sources** (files, app content, saved
+responses, notes), and custom instructions. Conversations started inside a
+project share that context, so ChatGPT stays on-topic without re-priming each chat.
 
-## Key facts (verified 2026-07-12)
-- **Availability:** Projects are now available to **Free** users as well as paid
-  tiers (rolled out from ~Sept 2025). One OpenAI page states "all free and paid
-  subscription types globally." Some third-party plan tables instead say "Go and
-  above" — reconcile at source before relying on the Free claim. (verify at source)
-- **Per-project file uploads** (per OpenAI's X announcement, 2025):
-  **Free = 5**, **Plus = 25**, **Pro / Business / Enterprise = 40** files per project.
-  Note: OpenAI's own pages have disagreed on the Plus cap (20 vs 25); the
-  Projects help page shows 25. (verify at source)
-- **Sharing:** Business, Enterprise, and Edu users can **share a project with
-  teammates** (shared workspace / collaboration). Consumer tiers (Free/Plus/Pro)
-  are single-user projects.
-- **Customization:** projects support custom **colors and icons**.
-- **Project-only memory** is an opt-in control (see below).
-- **Connectors** can surface external sources inside projects (see below).
+## Key facts (verified 2026-12-08)
+- **Availability:** all plans including **Free** (the July "Free vs Go and above"
+  conflict is resolved — the Projects help article now lists Free caps).
+- **Per-project files / collaborators** (Projects help article):
+  **Free = 5 files / 5 collaborators**, **Go and Plus = 25 / 10**,
+  **Pro = 40 / 100**, **Business / Enterprise / Edu = 40 files**. The July
+  "Plus 20 vs 25" conflict resolves to **25** on the current page; older pages and
+  community posts still cite 20 (or a 10-file UI cap) — those predate it.
+- **Sharing (changed):** sharing is **no longer Business/Enterprise/Edu-only** —
+  consumer plans can share projects within the collaborator caps above. Owners
+  choose "Only those invited" or "Anyone with a link"; workspace projects cap at
+  **100** people regardless of invite type.
+- **Customization:** custom **colors and icons**; projects can be **pinned** in the
+  sidebar, and chats grouped by project (mid-2026).
+- **Project-only memory:** opt-in; since **2026-08-14** unshared projects can switch
+  between default and project-only memory without recreating the project. Shared
+  projects are always project-only.
 
-## How it works (files, instructions, memory, project chats, connectors)
-- **Files:** upload reference files that persist at the project level and are
-  available to every chat in the project (subject to the per-plan caps above).
-- **Instructions:** per-project custom instructions steer tone/scope for all
-  chats in that project.
-- **Memory:** projects have built-in memory across the project's chats and files.
-  When creating a project, users can enable **project-only memory**: with it on,
-  ChatGPT uses other conversations *in that project* for context but will **not**
-  pull in saved memories from outside the project, and will **not** carry
-  anything from the project into chats outside it. This isolates project context.
-- **Project chats:** chats created inside a project inherit that project's files,
-  instructions, and (project) memory; they are grouped under the project.
-- **Connectors:** connectors let ChatGPT pull from external sources for more
-  relevant answers. The set referenced in OpenAI's team post includes
-  **Gmail, Google Calendar, Microsoft Outlook, Microsoft Teams, SharePoint,
-  GitHub, Dropbox, and Box** (enabled via Settings → Connectors; some are
-  chat-search vs deep-research scoped, and availability varies by plan/admin).
-  Exact connector-in-project support per tier is a moving target. (verify at source)
+## How it works (sources, instructions, memory, project chats, apps)
+- **Sources (changed Feb 2026):** projects use a tabbed layout — **Chats** and
+  **Sources**. Files moved from Project settings into the Sources tab (sortable by
+  date/name). Sources can also be added from **connected apps** (e.g. a Slack
+  channel or Google Drive file/folder link), saved chat responses, or pasted notes.
+- **Instructions:** per-project custom instructions steer all chats in the project.
+- **Memory:** with project-only memory on, ChatGPT uses only that project's
+  conversations for context and does not carry project content out of it.
+- **Project chats / Work:** chats inherit the project's sources, instructions, and
+  memory. Since July 2026 you can start a **Chat** conversation or a **Work** thread
+  (ChatGPT's agentic mode) using project context; projects also appear in the
+  desktop app. Voice conversations can reference a project's recent chats, sources
+  and instructions (Aug 2026).
+- **Apps (formerly "connectors"):** OpenAI renamed connectors to **apps** on
+  2025-12-17, and on 2026-07-09 migrated the app directory into the **plugin
+  directory** (existing connections unaffected). Business has apps on by default;
+  Enterprise/Edu admins must enable them. The July list (Gmail, Google Calendar,
+  Outlook, Teams, SharePoint, GitHub, Dropbox, Box) came from OpenAI's 2025 team
+  post and was not re-verified per plan; Google file connectors are now unified
+  under Google Drive.
+- **Team tasks (Sept 2026):** recurring work (e.g. weekly project updates) can be
+  shared with teammates as team tasks — reported in release notes / DevDay recaps;
+  exact plan gating unverified.
 
 ## Relevance to this repo (ChatGPT Team Relay / BIFL)
-Mostly a consumer/Business product surface rather than an API, but two points
-matter for a Team-context repo:
-- **Project sharing is a Business/Enterprise/Edu capability** — relevant if the
-  relay ever mirrors or references shared team projects.
-- **Project-only memory** and **connectors** define what context a project chat
-  can see; useful as background when reasoning about data boundaries. There is no
-  public REST API for Projects documented here — this is a ChatGPT app feature,
-  not a platform.openai.com endpoint. Treat as N/A for direct API integration
-  unless a Projects API is later confirmed at source.
+Still a ChatGPT app feature, not an API:
+- There is **no public REST API for Projects**. The new hosted Agents API
+  (`/agents/*`, memory_stores, history_stores) is a separate developer surface and
+  is **not** an API for ChatGPT Projects — don't conflate them.
+- **Project-only memory** and **sources/apps** define what a project chat can see;
+  useful background for data-boundary reasoning.
+- If the team moves off Custom GPT Actions (retiring 2026-12-11), a project with the
+  relay exposed as a workspace plugin/app is one plausible home for shared context —
+  design choice, not an OpenAI recommendation.
 
 ## Verify / TODO
-- Confirm whether **Free** truly includes Projects vs "Go and above" — sources
-  conflict. (help.openai.com Projects article; chatgpt.com/pricing)
-- Confirm the **Plus per-project file cap** (20 vs 25).
-- Confirm the **current connector list** and which connectors work *inside
-  projects* (vs global chat) per plan/admin settings.
-- Confirm iOS/Android parity and any Team-specific project sharing behavior.
-- All above are availability/rollout/connector facts — re-check live before use.
+- Confirm Edu's file cap (one third-party source says 25; Help Center snippet groups
+  it with Business/Enterprise at 40).
+- Confirm which apps can be added as project **sources** per plan/admin settings.
+- Confirm team-tasks plan gating and whether it is tied to Projects.
+- Per-file size cap (512 MB is widely cited) and upload batch limit (10) are
+  third-party only — not confirmed at source.
+- All above are availability/rollout/app facts — re-check live before use.
