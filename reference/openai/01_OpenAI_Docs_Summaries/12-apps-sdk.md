@@ -104,9 +104,13 @@ Widget-facing `window.openai` surface (README, unchanged): `toolInput`,
   `fetch` (BIFL, in ChatGPT's search/fetch shape), `create_response`,
   `create_embedding`, `generate_image`, `list_models`, `relay_health`. Every tool
   carries `readOnlyHint: true` / `destructiveHint: false`, and calls the relay's own
-  routes in-process. Auth is the relay key (`Authorization: Bearer`). **Open
-  question:** sources disagree on whether a ChatGPT plugin can send a static key or
-  needs OAuth 2.1 — verify in the plugin setup UI before relying on it.
+  routes in-process. **Auth (updated 2026-12-08):** ChatGPT's "add custom MCP server"
+  flow offers OAuth, no auth, or OAuth-or-none, and public remote plugin submissions
+  do not support API keys or fixed bearer tokens. So `/mcp` now also accepts OAuth
+  2.1 access tokens from the relay's own single-owner authorization server
+  (`app/mcp_oauth.py`): dynamic client registration, PKCE (S256), RFC 8707
+  resource, RFC 9728 protected-resource metadata, and a `WWW-Authenticate`
+  challenge on 401. `Authorization: Bearer <RELAY_KEY>` still works for scripts.
 - **ai.lafiel.me** would be the deployed **MCP server** — same role as the example
   `*_server_*` folders. A private server can instead sit behind a Secure MCP
   Tunnel, but public plugins still need a public HTTPS endpoint.
