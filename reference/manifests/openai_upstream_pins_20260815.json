@@ -110,5 +110,7 @@
       "verification": "clone"
     }
   ],
-  "verified_by_clone_at": "2026-08-15"
+  "verified_by_clone_at": "2026-08-15",
+  "superseded_by": "reference/manifests/openai_upstream_pins_20261208.json",
+  "superseded_note": "Superseded by openai_upstream_pins_20261208.json (2026-12-08). Kept as the historical record of what was pinned on 2026-08-15; do not read these SHAs as current."
 }
