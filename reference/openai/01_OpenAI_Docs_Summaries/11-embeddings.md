@@ -4,53 +4,58 @@ title: Embeddings
 category: openai_docs
 source_urls:
   - https://platform.openai.com/docs/guides/embeddings
+  - https://developers.openai.com/api/docs/guides/embeddings
   - https://github.com/openai/openai-openapi
   - https://github.com/openai/openai-cookbook
-fetched: 2026-07-12
-fetch_method: Fetched openai-openapi openapi.yaml (raw.githubusercontent.com, master) for the /embeddings path + CreateEmbeddingRequest params; model names, dimensions, pricing, and the Matryoshka/dimensions behavior web-searched (platform.openai.com guide is 403-blocked to automated fetches).
-pull_status: web_verified
+  - https://openai.com/index/new-embedding-models-and-api-updates/
+fetched: 2026-12-08
+fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — /embeddings operation, CreateEmbeddingRequest/Response, Embedding — and diffed against the July baseline (a327690). Checked the spec's x-openai-enum-deprecations list for embedding models (none). Web-searched for any 2026 embedding model (none found). Pricing NOT re-verified this pass (developers.openai.com pricing page is 403/blocked); figures below are carried from 2026-07-12.
+pull_status: fetched
 verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nA2 'CreateEmbeddingRequest'  # then re-check pricing on the OpenAI pricing page (perishable)
 ---
 
 # Embeddings
 
-> Provenance: The endpoint shape and params below come from the openai-openapi spec (`openapi.yaml`, master) fetched 2026-07-12; model names, dimensions, and pricing were web-verified the same day because the platform.openai.com embeddings guide returns 403 to automated fetches. Pricing is perishable — re-confirm before quoting.
+> Provenance: Endpoint shape, params, limits and model enum below are from the openai-openapi spec (`openapi.yaml`, master @21ddab3) fetched 2026-12-08 — unchanged in substance since July. Default dimensions and pricing were web-verified on **2026-07-12** and not re-checked (pricing host blocked); treat prices as stale until confirmed.
 
 ## What it is
-Embeddings turn text into a dense floating-point vector that captures semantic meaning: inputs whose vectors are close (cosine / dot-product) are semantically similar. They power semantic search, retrieval-augmented generation (RAG), clustering, classification, recommendations, deduplication, and anomaly detection. A single POST to `/v1/embeddings` returns one vector per input string. Cost is charged on **input tokens only** — embeddings have no output-token charge.
+Embeddings turn text into a dense floating-point vector that captures semantic meaning: inputs whose vectors are close (cosine / dot-product) are semantically similar. They power semantic search, RAG, clustering, classification, recommendations, deduplication, and anomaly detection. A single POST to `/v1/embeddings` returns one vector per input. Cost is charged on **input tokens only**.
 
-## Models, dimensions, pricing (verified 2026-07-12 via web search)
+## Models, dimensions, pricing
+No new embedding model as of 2026-12-08: the spec's `model` enum is still exactly `text-embedding-ada-002`, `text-embedding-3-small`, `text-embedding-3-large` (plus free-form string), and none carries a shutdown date in `x-openai-enum-deprecations`. A web search found no 2026 embedding-model announcement.
 
-| Model | Default dims | `dimensions` range (Matryoshka) | Price /1M input tokens | Batch API /1M | Notes |
-|---|---|---|---|---|---|
-| `text-embedding-3-small` | 1536 | 256 – 1536 | ~$0.02 | ~$0.01 | Best default; ~5x cheaper than ada-002 and higher MTEB |
-| `text-embedding-3-large` | 3072 | 256 – 3072 | ~$0.13 | ~$0.065 | Highest quality; largest vectors |
-| `text-embedding-ada-002` | 1536 | (fixed, no `dimensions` support) | ~$0.10 | ~$0.05 | **Legacy** — worse cost/quality than 3-small; avoid for new work |
+| Model | Default dims | Price /1M input tokens (as of 2026-07-12) | Batch API /1M | Notes |
+|---|---|---|---|---|
+| `text-embedding-3-small` | 1536 | ~$0.02 | ~$0.01 | Best default; spec example model |
+| `text-embedding-3-large` | 3072 | ~$0.13 | ~$0.065 | Highest quality; largest vectors |
+| `text-embedding-ada-002` | 1536 | ~$0.10 | ~$0.05 | **Legacy**; no `dimensions` support; not deprecated |
 
-- `dimensions` is only honored by the **text-embedding-3** family; ada-002 is fixed at 1536.
-- Confirmed: 3-small = 1536 dims @ ~$0.02/1M, 3-large = 3072 dims @ ~$0.13/1M, ada-002 legacy @ ~$0.10/1M. Prices are perishable — verify on the live pricing page.
+- `dimensions` is only honored by **`text-embedding-3` and later** (spec wording). ada-002 is fixed at 1536.
+- Default dims and prices are web-sourced and perishable — verify on the live pricing page.
 
-## Endpoint & params (from openai-openapi: model, input, dimensions, encoding_format)
-`POST /v1/embeddings` — operationId `createEmbedding`, request body `CreateEmbeddingRequest`.
+## Endpoint & params (from openai-openapi @21ddab3)
+`POST /v1/embeddings` — operationId `createEmbedding`, request body `CreateEmbeddingRequest` (`additionalProperties: false`; required: `model`, `input`).
 
 | Param | Type | Req? | Meaning |
 |---|---|---|---|
 | `model` | string | required | Model id, e.g. `text-embedding-3-small`. |
-| `input` | string \| string[] \| int[] \| int[][] | required | Text (or pre-tokenized token arrays) to embed. Pass an **array** to embed a batch in one call. |
-| `dimensions` | integer | optional | Truncate output vector to this many dims (text-embedding-3 only). |
-| `encoding_format` | string | optional | `"float"` (default) or `"base64"`. base64 shrinks the wire payload (~4x) — handy over the network. |
-| `user` | string | optional | Opaque end-user id for abuse monitoring. |
+| `input` | string \| string[] \| int[] \| int[][] | required | Text or token arrays. Arrays: 1–2048 items. Max **8192 tokens per input** (all models), no empty string, and max **300,000 tokens summed across all inputs** per request. |
+| `dimensions` | integer (`minimum: 1`) | optional | Truncate the output vector (text-embedding-3+). |
+| `encoding_format` | `"float"` (default) \| `"base64"` | optional | base64 shrinks the wire payload. |
+| `user` | string | optional | End-user id for abuse monitoring (docs link now points to safety identifiers). |
 
-Response: `{ "object": "list", "data": [ { "object": "embedding", "index": N, "embedding": [...] }, ... ], "model": "...", "usage": { "prompt_tokens": N, "total_tokens": N } }`. Data is returned per-input; sort by `index` to be safe.
+Response (`CreateEmbeddingResponse`): `{ "object": "list", "data": [ { "object": "embedding", "index": N, "embedding": ... } ], "model": "...", "usage": { "prompt_tokens": N, "total_tokens": N } }`. `embedding` is now typed explicitly as `number[]` **or** a base64 `string` depending on `encoding_format`. Sort by `index` to be safe.
+
+Changes since July (spec): the operation gained a description and declared error responses — `400` (invalid input/params), `401` (missing/revoked key or unauthorized client IP), `403` (personal API org blocked by org policy), `429`, `500`, `503`; previously only `200` was declared. `object` fields changed from single-value `enum` to `const`. No param changes.
 
 ## The `dimensions` param (Matryoshka shortening)
-The text-embedding-3 models are trained with **Matryoshka Representation Learning (MRL)**: information is packed coarse-to-fine, so a prefix of the vector is itself a usable embedding. Passing `dimensions` (e.g. `1024` on 3-large, which is 3072 by default) returns a shortened vector — you trade a little accuracy for much smaller storage and faster search, **without retraining**. OpenAI's published MTEB numbers show `text-embedding-3-large` @ 256 dims still beats `ada-002` @ 1536 dims. Shortened vectors should be **L2-normalized** before use if you need unit vectors, since truncation changes the norm. Vectors of different dims (or different models) live in **different spaces** and are not comparable.
+The text-embedding-3 models were trained so a prefix of the vector is itself a usable embedding (OpenAI's Jan-2024 launch post). Passing `dimensions` (e.g. `1024` on 3-large) returns a shortened vector — smaller storage, faster search, a little less accuracy, no retraining. The spec's only bound is `minimum: 1`, and its own example request uses `"dimensions": 3`; the "256 floor" quoted in the July version of this file is **not** in the spec. Re-normalize (L2) truncated vectors if you need unit length. Vectors of different dims or models are **not comparable**.
 
 ## Relevance to this repo (examples/bifl embedders; /v1/embeddings passthrough is the relay's real-upstream test)
-- **`examples/bifl/embed_openai.py`** — the fast cloud embedder for the BIFL RAG index. Uses `AsyncOpenAI().embeddings.create(model="text-embedding-3-small", input=batch)` with batching + a concurrency semaphore, writing 1536-dim vectors into a Chroma collection (`bifl_openai_3small`). It exposes `--dimensions` for optional Matryoshka shrinking and prints an estimated cost using the confirmed `$0.02/1M` rate. It reads `OPENAI_API_KEY` / `OPENAI_BASE_URL`, so it can run through the relay or hit OpenAI directly. Its sibling `embed_bge_m3.py` uses a **1024-dim** local model — a different vector space, hence a separate collection (never mix).
-- **`app/routes/embeddings.py`** — `POST /v1/embeddings` route; hands the raw JSON body to `forward_embeddings_create()` in `app/api/forward_openai.py`, which builds outbound headers and forwards to the real upstream (`build_upstream_url("/v1/embeddings")`). This is a **passthrough**, so it doubles as the relay's real-upstream sanity check: `tests/test_local_e2e.py::test_embeddings_basic` posts `text-embedding-3-small` and asserts the OpenAI response shape (`{"object":"list","data":[...]}`, non-empty `data`). If real forwarding is broken, this is the test that catches it.
+- **`examples/bifl/embed_openai.py`** — cloud embedder for the BIFL RAG index: `AsyncOpenAI().embeddings.create(model="text-embedding-3-small", input=batch)` with batching + a semaphore, writing 1536-dim vectors into a Chroma collection (`bifl_openai_3small`). Exposes `--dimensions`; cost estimate uses `$0.02/1M`. Reads `OPENAI_API_KEY` / `OPENAI_BASE_URL`, so it can go through the relay. Sibling `embed_bge_m3.py` is a **1024-dim** local model — separate collection, never mix. Batches must respect the 2048-item / 300k-token request caps above.
+- **`app/routes/embeddings.py`** — `POST /v1/embeddings`; forwards the raw JSON body via `forward_embeddings_create()` in `app/api/forward_openai.py`. Pure passthrough, so `tests/test_local_e2e.py::test_embeddings_basic` (posts `text-embedding-3-small`, asserts `{"object":"list","data":[...]}`) is the relay's real-upstream sanity check.
 
 ## Verify / TODO
-- Re-check all three prices on the live OpenAI pricing page before quoting — pricing is perishable; batch discounts (~50%) may change.
-- Confirm exact `dimensions` min/max per model against the guide when platform.openai.com is reachable (spec lists the param but not the numeric bounds; the 256 floor and per-model ceilings are web-sourced).
-- Spec fetch of `openapi.yaml` truncated the enum for `encoding_format`; `float`/`base64` are web-confirmed. Re-grep the spec to lock the exact enum + defaults if needed.
+- Re-check all three prices on the live OpenAI pricing page — not re-verified since 2026-07-12.
+- Per-model `dimensions` ceilings (1536 / 3072) are web-sourced; the spec gives only `minimum: 1`.
+- Re-run the verify grep periodically for a new embedding model or an ada-002 shutdown date.

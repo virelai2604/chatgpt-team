@@ -5,50 +5,70 @@ category: openai_docs
 source_urls:
   - https://openai.com/chatgpt
   - https://help.openai.com
-fetched: 2026-07-12
-fetch_method: WebSearch only. Direct WebFetch of openai.com / help.openai.com is blocked (403), so this summary is built from OpenAI Help Center article titles/snippets surfaced in search plus third-party corroboration.
+  - https://help.openai.com/en/articles/6825453-chatgpt-release-notes
+  - https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes
+  - https://help-lb.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt
+  - https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex
+  - https://help.openai.com/en/articles/11752874-chatgpt-agent
+  - https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt
+  - https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
+  - https://help.openai.com/en/articles/20001638-retiring-advanced-and-standard-voice-in-chatgpt
+  - https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq
+  - https://help.openai.com/en/articles/20001256-plugins-in-chatgpt
+  - https://help.openai.com/en/articles/11487775-connectors-in-chatgpt
+  - https://openai.com/index/introducing-images-2-6/
+  - https://openai.com/index/devday-2026-recap/
+  - https://variety.com/2026/digital/news/openai-shutting-down-sora-video-disney-1236698277/
+  - https://www.marktechpost.com/2026/09/29/openai-launches-dots-always-on-gpt-6-astra-agents-that-work-from-their-own-cloud-computers/
+fetched: 2026-12-08
+fetch_method: WebSearch only (incl. domain-restricted searches on help.openai.com / openai.com). Direct fetch of openai.com / help.openai.com / chatgpt.com is still 403, so this is built from Help Center and openai.com titles/snippets surfaced in search, plus third-party corroboration where flagged.
 pull_status: web_verified
-verify: Open each linked help.openai.com article and the in-product Plans page (chatgpt.com/pricing) to confirm exact plan gating, limits, and model names — these change monthly.
+verify: Open the linked help.openai.com articles and chatgpt.com/pricing to confirm plan gating, prices, limits and model names — these change monthly. Several items retire on 2026-12-11 (three days after this refresh); re-check after that date.
 ---
 
 # ChatGPT Capabilities Overview
 
-> Provenance: Compiled 2026-07-12 from OpenAI Help Center articles located via WebSearch (openai.com and help.openai.com cannot be fetched directly from this environment) plus third-party pricing/feature roundups; plan-tier and model-name specifics that rest only on third-party sources are flagged "verify at source".
+> Provenance: compiled 2026-12-08 from OpenAI Help Center / openai.com pages located via WebSearch (not directly fetchable here) plus third-party roundups; anything resting only on third-party sources is flagged "verify at source".
 
 ## What it is
-ChatGPT is OpenAI's consumer/enterprise assistant product (web + mobile + desktop apps) — distinct from the OpenAI API. It bundles a chat model with a growing set of built-in tools (web search, research, canvas, voice, tasks, an autonomous agent, connectors, custom GPTs, image and video generation, and memory). Feature access is gated by subscription tier: Free, Go, Plus, Pro, Business, and Enterprise (plus Edu). NOTE: the plan historically called "ChatGPT Team" appears to have been rebranded to "ChatGPT Business" — verify at source before relying on either name.
+ChatGPT is OpenAI's consumer/enterprise assistant product (web, mobile, desktop) — distinct from the OpenAI API. Since **2026-07-09** it is organised around two modes, **Chat** (quick answers) and **Work** (an agent that turns a goal into finished deliverables), alongside **Codex** in the desktop app; OpenAI has said it plans to merge Chat and Work (no date). Tiers: Free, Go, Plus, Pro, Business, Enterprise, Edu (plus ChatGPT for Healthcare workspaces). The Team plan is now **ChatGPT Business** (the Help Center publishes "ChatGPT Business release notes"). Third-party pricing pages also list **Pro at $100 / $200 / $500** and a **Business Premium** seat — verify at chatgpt.com/pricing.
 
-## Capabilities (verified 2026-07-12)
-Each row lists a capability, what it does, and a plan/availability note. Plan gating is the fastest-changing part of this doc — treat every "plan" cell as provisional and confirm in-product.
+## Capabilities (verified 2026-12-08)
+Plan cells are the fastest-changing part — treat as provisional.
 
 | Capability | What it does | Plan / availability note |
 | --- | --- | --- |
-| Web search / browsing | Single-shot web lookups with cited answers inside a normal chat. | Broadly available incl. Free; verify at source. |
-| Deep research | Multi-step research agent: issues many sequential queries, reads dozens of pages, returns a structured cited report (minutes-long runs). Can be scoped to trusted sites / connected via MCP. | Plus and up; monthly session caps scale by tier (Pro much higher). Verify caps at source. Ref: openai.com/index/introducing-deep-research |
-| Canvas | Side-by-side collaborative document/code editing surface. | Plus and up (per third-party); verify at source. |
-| Voice / Advanced Voice | Real-time spoken conversation with interruption. Third-party sources report Advanced Voice was rebranded/replaced by a full-duplex "Live" / "GPT-Live" experience in July 2026 (mini model on Free, full model on paid). | Some voice on Free (short daily preview); higher limits on paid. Model names + "Live" rebrand are third-party — verify at help.openai.com/en/articles/8400625 |
-| Scheduled tasks | Proactive/recurring tasks: reminders, daily briefings, monitoring for changes and notifying you. Runs at most once/hour; pauses if chat is deleted. Replaced the earlier "Pulse" feature. | Plus, Pro, Business, Enterprise (and Go). Active-task caps differ by tier. Ref: help.openai.com/en/articles/10291617 |
-| Agent mode ("ChatGPT agent") | Autonomous agent that browses websites, operates a virtual computer/browser, fills forms, and executes multi-step workflows, combining browsing + deep research + action. | Plus, Pro, Business (via composer tools). Verify at source. Ref: help.openai.com/en/articles/11752874 |
-| Connectors | Link external apps / MCP servers to bring in context and take actions (e.g., Drive, calendar, internal tools). | Business advertises 60+ connectors; availability varies by tier/admin. Verify at source. |
-| Custom GPTs / GPT Store | Build and share configured assistants (instructions, conversation starters, uploaded knowledge, tool capabilities). GPTs run stateless — no saved memory / custom instructions carried between chats. | Building GPTs on Plus and up; using GPTs broadly available. Ref: help.openai.com/en/articles/8554407 |
-| Image generation | In-chat image creation/editing ("ChatGPT Images", built on 4o-era image gen) as the default generator. | Free, Plus, Pro, Business; Enterprise/Edu rollout followed. Ref: help.openai.com/en/articles/11084440 |
-| Video generation (Sora) | Text/image-to-video generation; a higher-quality "Pro" model tier exists. | Sora 2 broadly available with limits; Sora 2 Pro on Pro tier. Ref: openai.com/index/sora-2 |
-| Memory | Persists user facts/preferences across chats to personalize responses (does not apply inside GPTs). | Paid tiers get longer/expanded memory; verify at source. |
-| Projects | Group chats, files, and instructions into a persistent workspace. | Plus and up (per third-party); verify at source. |
-| Codex (coding agent) | Software-engineering agent for multi-file coding tasks. | Plus, Business and up; verify at source. |
+| Models | GPT-6 rolled out 2026-10-07: **GPT-6 Sol** for Plus/Pro/Business/Enterprise; Free/Go got **Luna** the next day (OpenAI pages disagree: GPT-6 Luna vs GPT-5.6 Luna). **GPT-6 Astra** is limited. Older models (e.g. GPT-5.6 Sol) stay selectable. | Help: "GPT-6 and other models in ChatGPT". GPT-6.1/6.2 in ChatGPT: third-party only. |
+| Web search | Single-shot cited web lookups in chat. | Broadly available incl. Free; not re-verified. |
+| Work (replaces agent mode) | Agentic multi-step tasks producing files/deliverables. **ChatGPT agent mode is no longer available**; Help points users to Work. | Event-triggered tasks require Work on Plus/Pro/Business/Enterprise/Edu (help 10291617), implying those plans; full gating unverified. Ref: help 20001275, 11752874. |
+| Deep research | Multi-step cited research. Since 2026-09-09 also inside Work and Codex, drawing on the Work/Codex allowance rather than the Chat deep-research allowance. | Work/Codex integration: third-party reports — verify. |
+| Dots (new) | Always-on personal agents, each with its own cloud computer/browser; reachable in ChatGPT, Slack, Teams; use plugins. Launched at DevDay 2026-09-29 on GPT-6 Astra. | Pro and Business Premium first; Plus (supported regions) added 2026-12-02 per release-notes coverage. Verify at source. |
+| Scheduled tasks | Reminders, recurring work, monitoring; event-triggered tasks need Work. | Now incl. **Free and Go**. Active-task caps: Free/Go 3, Plus 5, Business/Edu 10, Pro/Enterprise 15. Ref: help 10291617. |
+| Codex | Software-engineering agent; shares the desktop app with Chat/Work. | Eligible Plus, all Pro tiers, Business, Enterprise, Healthcare, Edu; **not Free or Go**. Ref: help 11369540. |
+| Apps / plugins | "Connectors" renamed **apps** (2025-12-17); app directory migrated into the **plugin directory** (2026-07-09). Plugins bundle apps (MCP) + skills; directory shared with Codex; `@`-mention or auto-use. Plugins editable in ChatGPT (2026-12-03). | All plans can browse; availability by plan/workspace/role/region. Business apps on by default; Enterprise/Edu admin-enabled. |
+| Custom GPTs | **Retiring 2026-12-11** (FedRAMP / approved deferrals: Feb 2027). New GPT creation ended 2026-10-26 for affected Enterprise workspaces. Migration → private plugin; **custom Actions don't migrate**. | Ref: help 20001519. |
+| Voice | **GPT-Live** (launched July 2026) is the voice default. **Advanced and Standard Voice retire 2026-12-11**; live video/screen share stays on Advanced until GPT-Live supports them. | Ref: help 20001638. |
+| Image generation | **Images 2.6** (2026-11-04): ~50% faster, GIF creation, reusable reference images; API models `gpt-image-2.6-flare` / `-sunburst`. | All tiers in ChatGPT, Work and Codex (per launch coverage). Ref: openai.com/index/introducing-images-2-6 |
+| Video (Sora) | **Discontinued.** Shutdown announced 2026-03-24; app/web reportedly closed 2026-04-26, Sora API 2026-09-24. No video generation in ChatGPT. | Dates beyond the announcement are third-party — verify. |
+| Canvas | Side-by-side document/code editing. | Not re-verified this refresh; status under Chat/Work unknown. |
+| Memory | Persists facts/preferences across chats; project-only memory option in Projects. | Not re-verified this refresh. |
+| Projects | Shared workspaces of chats + sources + instructions. | All plans incl. Free; see `01-chatgpt-projects.md`. |
 
-## Notable recent changes
-- Scheduled tasks launched broadly and gained a dedicated hub (mid-2026), replacing "Pulse." Ref: help.openai.com/en/articles/10291617
-- Deep research can now (Feb 2026, per third-party) connect to MCP/apps and restrict searches to trusted sites.
-- Voice: third-party reporting says Advanced Voice was replaced by a full-duplex "Live" / "GPT-Live" model in July 2026 — NOT yet confirmed here from an official page; verify at help.openai.com/en/articles/8400625.
-- Model/pricing churn: third-party roundups cite a "GPT-5.6" flagship and multiple paid tiers (Go/Plus/Pro at various prices). These specific model names and prices are UNVERIFIED against an official page and must be confirmed at chatgpt.com/pricing before use. Do not quote them as fact.
+## Notable recent changes (since 2026-07-12)
+- 2026-07-09: Chat/Work split + desktop app; app directory → plugin directory; agent mode retired in favour of Work.
+- July 2026: GPT-Live voice launched; Advanced/Standard voice retire 2026-12-11.
+- 2026-09-29 DevDay: dots; plugin creator and redesigned plugin submission (third-party recaps).
+- 2026-10-07: GPT-6 becomes the ChatGPT default.
+- 2026-11-04: Images 2.6.
+- 2026-12-11: custom GPTs and legacy voice modes retire.
+- The July "GPT-5.6 flagship" note is superseded: GPT-5.6 Sol/Terra/Luna remain selectable, GPT-6 is the default.
 
 ## Relevance to this repo
-This repo concerns the ChatGPT *product* and, by its name ("chatgpt-team"), the Team/Business plan surface — which is a different thing from the OpenAI *API relay*. Capabilities here (agent mode, canvas, connectors, GPTs, scheduled tasks, in-app image/video, memory) are ChatGPT app features and are generally NOT exposed as API endpoints; conversely, API models/features are not automatically present in ChatGPT. Keep product-plan gating separate from API model availability when reasoning about what "the relay" can do. Also confirm whether this repo's "Team" plan maps to the current "Business" plan (apparent rebrand) before assuming feature parity.
+This repo is an **API relay** whose primary consumer has been **Custom GPT Actions** (`/openapi.actions.json`). With custom GPTs retiring **2026-12-11** and Actions not migrating, the ChatGPT-side integration needs to move to an MCP server packaged as a plugin (see `12-apps-sdk.md`). ChatGPT features above (Work, dots, plugins, voice, images) are app features and are not API endpoints; conversely API models are not automatically in ChatGPT. "ChatGPT Team" in the repo name maps to today's **Business** plan.
 
 ## Verify / TODO
-- Confirm current plan lineup and prices at chatgpt.com/pricing (Free / Go / Plus / Pro / Business / Enterprise / Edu) — third-party numbers here are unverified.
-- Confirm exact plan gating + limits for: deep research sessions, scheduled-task counts, agent mode, canvas, voice, connectors, Projects, Codex.
-- Confirm the "Advanced Voice → Live/GPT-Live" rebrand and the current flagship model name against an official OpenAI page (help center / release notes at help.openai.com/en/articles/6825453).
-- Confirm whether "ChatGPT Team" is now "ChatGPT Business" and what that means for this repo.
-- Re-fetch help.openai.com articles directly if/when the 403 block is lifted, to replace third-party corroboration with primary text.
+- Confirm plan lineup and prices at chatgpt.com/pricing (Pro tiers, Business Premium, Go price) — third-party only.
+- Confirm Work and dots plan gating and the 2026-12-02 dots expansion at the release notes.
+- Confirm Sora app/API shutdown dates on OpenAI's deprecations page.
+- Re-check canvas, memory and web-search availability under the Chat/Work model.
+- After 2026-12-11, confirm custom GPTs and legacy voice are actually gone and the Enterprise deferral date (FAQ has shown both 2027-02-11 and 2027-02-28).

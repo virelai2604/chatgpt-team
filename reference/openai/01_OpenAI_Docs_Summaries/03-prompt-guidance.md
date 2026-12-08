@@ -3,122 +3,70 @@ source_id: oa_docs_prompt_guidance
 title: Prompt Guidance
 category: openai_docs
 source_urls:
+  - https://developers.openai.com/api/docs/guides/prompt-guidance
+  - https://developers.openai.com/api/docs/guides/latest-model
+  - https://openai.com/index/practical-guide-building-gpt-6/
+  - https://developers.openai.com/api/docs/guides/upgrading-to-gpt-5p5
+  - https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object
   - https://platform.openai.com/docs/guides/prompt-engineering
   - https://developers.openai.com/api/docs/guides/reasoning-best-practices
-  - https://developers.openai.com
   - https://github.com/openai/openai-cookbook
   - https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/gpt4-1_prompting_guide.ipynb
-  - https://cookbook.openai.com/examples/gpt4-1_prompting_guide
-fetched: 2026-07-12
-fetch_method: Fetched the openai-cookbook README (raw.githubusercontent.com) and the GPT-4.1 prompting guide notebook (raw.githubusercontent.com/openai/openai-cookbook/.../gpt4-1_prompting_guide.ipynb) directly. platform.openai.com and developers.openai.com are 403-blocked to automated fetch, so their guidance (prompt-engineering guide, reasoning-best-practices) was confirmed via WebSearch.
-pull_status: fetched
-verify: Re-open source_urls in a browser; cookbook notebooks and reasoning-best-practices drift as model families change (GPT-5.x, o-series).
+fetched: 2026-12-08
+fetch_method: openai-cookbook blobless clone @dad23fd (2026-12-07) — registry.yaml read for prompting-guide entries and archived flags; GPT-4.1 guide content carried from the July fetch (notebook unchanged in path, now archived). openai-openapi @21ddab3 grepped for reasoning-effort enum, saved-prompt deprecation and model shutdown dates. GPT-5.5 / GPT-6 prompt guidance is WebSearch-only (developers.openai.com and openai.com refuse automated fetch from this environment, 2026-12-08).
+pull_status: web_verified
+verify: Open https://developers.openai.com/api/docs/guides/prompt-guidance (model switcher) in a browser; cookbook check — git show HEAD:registry.yaml | grep -B2 -A12 "Prompting Guide"
 ---
 
 # Prompt Guidance
 
-> Provenance: Core techniques below are quoted/paraphrased from the OpenAI Cookbook GPT-4.1 prompting guide (fetched this session) and the OpenAI API prompt-engineering + reasoning-best-practices guides (web-verified; those doc hosts are 403-blocked here).
+> Provenance (2026-12-08): The authoritative prompting guidance has moved off the cookbook into the model-switchable **Prompt guidance** page on developers.openai.com — web-verified only (search excerpts, not full text). Cookbook facts (archived flags) and API facts (effort enum, shutdowns, saved-prompt deprecation) are fetched. The GPT-4.1 / o-series techniques below are retained as **historical**; downgraded `pull_status` from `fetched` to `web_verified` because the current-model content is search-derived.
 
 ## What it is
-OpenAI's prompt guidance is split across three official surfaces: the platform
-**Prompt engineering** guide (`platform.openai.com/docs/guides/prompt-engineering`),
-the **Reasoning best practices** guide (`developers.openai.com/api/docs/guides/reasoning-best-practices`),
-and hands-on **Cookbook** guides (e.g. the GPT-4.1 and GPT-5 prompting guides on
-`github.com/openai/openai-cookbook`). The central framing: there are two model
-families — **GPT models** (e.g. GPT-4.1) and **reasoning / o-series models**
-(o3, o4-mini) — that are "not better or worse, just different" and need
-different prompting styles. GPT models want precise, explicit instructions;
-reasoning models want high-level goals and room to think.
+OpenAI's prompt guidance now lives in three places:
+- **Prompt guidance** (`developers.openai.com/api/docs/guides/prompt-guidance`, with `?model=gpt-5.5|gpt-5.6|gpt-6…` variants and per-model pages such as `prompt-guidance-gpt-5p6`) — current, per-model.
+- **Latest model / upgrade guides** (`guides/latest-model?model=…`, `upgrading-to-gpt-5p5`, `upgrading-to-gpt-5p6-sol`) and the openai.com **"A model guide for the GPT‑6 family"**.
+- **Cookbook** — every model-specific prompting guide is now flagged `archived: true` in `registry.yaml` @dad23fd: GPT-4.1 (2025-04-14), o3/o4-mini (2025-05-26), Prompt Migration (2025-06-26), GPT-5 (2025-08-07), GPT-5.1 (2025-11-13), GPT-5.2 (2025-12-11). No GPT-5.5/5.6/6 prompting notebook exists in the cookbook. Still live: Codex Prompting Guide (2026-02-25) and ChatGPT Enterprise Prompting Guide (2026-04-27).
 
-## Core techniques (from official guidance / cookbook)
-From the **GPT-4.1 Cookbook guide** (fetched):
+The old "GPT models vs o-series reasoning models" split is largely obsolete: o1, o3-mini, o4-mini shut down 2026-10-23 and o3 / o3-pro / gpt-5 base family shut down 2026-12-11 (spec deprecation notes). Current models are reasoning-capable GPT-5.5+/GPT-6 with a tunable `reasoning.effort`.
 
-- **Agentic reminders** — three system-prompt reminders raised OpenAI's internal
-  SWE-bench Verified score ~20%:
-  - *Persistence*: "keep going until the user's query is completely resolved,
-    before ending your turn and yielding back to the user."
-  - *Tool-calling*: "If you are not sure about file content or codebase structure
-    ... use your tools ... do NOT guess or make up an answer."
-  - *Planning* (optional): "You MUST plan extensively before each function call,
-    and reflect extensively on the outcomes of the previous function calls."
-- **Use the API `tools` field, not injected tool text** — parsing tools via the
-  request field (vs. pasting descriptions into the prompt) measured ~2% better
-  and keeps the model "in distribution." Name tools clearly; put detailed
-  behavior in the `description`; put usage examples in an `# Examples` section of
-  the system prompt, not crammed into the description.
-- **Literal instruction-following** — GPT-4.1 follows instructions more closely
-  and literally than predecessors. Structure with a "Response Rules" /
-  "Instructions" section, add specific sub-sections (e.g. "Sample Phrases"), use
-  ordered step lists for workflows. When debugging: later instructions win on
-  conflict; add a demonstrating example; reserve ALL-CAPS for genuine emphasis.
-- **Induced chain-of-thought** — GPT-4.1 is *not* a reasoning model but responds
-  to "think step by step" prompting; explicit planning induction improved
-  SWE-bench pass rate ~4%. Tradeoff: more output tokens = higher cost/latency.
-- **Recommended prompt skeleton**: Role and Objective -> Instructions (+ sub-categories)
-  -> Reasoning Steps -> Output Format -> Examples -> Context -> Final instructions /
-  step-by-step thinking prompt.
-- **Delimiters**: start with **Markdown** section titles; **XML** works well and
-  is good for wrapping many documents with metadata; **JSON** is verbose,
-  needs escaping, and tested poorly for large document sets. For doc collections,
-  `ID: 1 | TITLE: ... | CONTENT: ...` performed well.
-- **Long context** (up to 1M tokens): place key instructions at **both the start
-  and end** of the context (or above it if only once); performance degrades as
-  retrieval/reasoning complexity rises. Example grounding instruction: "Only use
-  the documents in the provided External Context to answer the User Query. If you
-  don't know the answer based on this context, you must respond 'I don't have the
-  information needed to answer that.'"
+## Current guidance — GPT-5.5 → GPT-6 era (web-verified, verify wording)
+From search excerpts of the GPT-5.5 prompt guidance (published ~2026-04-24) and upgrade guide:
+- **Don't port old prompts as-is.** Treat a new model as a fresh baseline; start with the smallest prompt that works and add only what evals show is needed.
+- **Outcome-first, shorter prompts** beat process-heavy prompt stacks; state the goal, success/stop conditions and constraints.
+- Suggested structure opens with **role + context**, then sections such as personality and goal (third-party summaries; exact headings unverified).
+- Research workflows: add citation rules, retrieval budgets, missing-evidence behaviour and validation guidance.
 
-From the platform **Prompt engineering** guide (web-verified): write clear
-instructions, provide reference text, split complex tasks into simpler subtasks,
-give the model time to "think," use few-shot examples, and iterate/refine.
+From search excerpts of the GPT-6 model guide / prompt guidance:
+- Lineup: **GPT-6 Astra** (most demanding work), **GPT-6.1 Sol** (complex work, lower cost), **GPT-6.1 Terra** (visual reasoning, writing), **GPT-6 Luna** (focused, high-volume). All appear in the spec's `ModelIdsResponses` enum (spec example model is `gpt-6.2-astra`).
+- Astra follows general instructions more reliably, stays coherent over long tasks, and is **more likely to ask clarifying questions** instead of assuming — design agent loops to handle that.
+- Astra defaults to **lists/tables/Markdown**; if you need plain prose, say so explicitly.
+- Coding: describe project conventions in the prompt.
+- Guidance is framed as starting points written against Astra — evaluate per model.
 
-## Reasoning-model vs standard-model prompting notes (verify current)
-Web-verified from **Reasoning best practices**:
+## Reasoning effort (spec-fetched + web)
+- Spec @21ddab3: `reasoning.effort` ∈ `none | minimal | low | medium | high | xhigh | max` (**`max` new since July**); "Not all reasoning models support every value." The July per-model defaults (e.g. gpt-5.1 defaults to `none`) were removed from the spec text.
+- Web-verified: GPT-6 Astra supports `low…max`; **Astra and GPT-6.1 Sol do not support `none`**, GPT-6.1 Terra / GPT-6 Sol / Luna do (sources partly inconsistent — check the model page).
 
-- **Keep it simple and direct.** Reasoning models perform best with high-level
-  guidance; "trust the model's inherent reasoning abilities." Over-instructing
-  can *hurt* them.
-- **Avoid "think step by step" prompts** on o-series — explicit CoT instructions
-  may not help and can hinder, since the model already reasons internally.
-  (Opposite of GPT-4.1, where CoT prompting helps.)
-- **Developer vs system message**: since `o1-2024-12-17`, reasoning models take
-  a **developer message** (the "system rules / business logic", like a function
-  definition) instead of a system message; user messages are the "arguments."
-- **Markdown suppression**: since `o1-2024-12-17`, API reasoning models avoid
-  markdown output by default; put the literal string **"Formatting re-enabled"**
-  on the first line of the developer message to opt back in.
-- **Be specific about the end goal / success criteria** and state explicit
-  constraints; let the model iterate until it meets them.
-- **Reasoning effort levels** (o3 / o4-mini): `low` (clear-spec coding, synthesis
-  Q&A), `medium` (default; multi-step analysis), `high` (hard math, proofs,
-  multi-file codegen).
-- o-series strengths: planning/strategy over ambiguous inputs, math, science,
-  engineering, legal/financial expert-level tasks.
+## Historical techniques (GPT-4.1 cookbook, archived; o-series)
+Still broadly useful, but written for models that are shut down or archived:
+- **Agentic reminders** (persistence, "use your tools… do NOT guess", optional planning) raised GPT-4.1 SWE-bench Verified ~20%.
+- **Declare tools in the API `tools` field**, not pasted into the prompt (~2% better); detailed behaviour in `description`, examples in the system prompt.
+- **Literal instruction-following**; later instructions win on conflict; reserve ALL-CAPS for real emphasis.
+- Skeleton: Role/Objective → Instructions → Reasoning steps → Output format → Examples → Context → Final instructions.
+- Delimiters: Markdown first, XML for document collections; JSON tested poorly for large doc sets.
+- Long context: repeat key instructions at start and end.
+- o-series (reasoning best practices): keep prompts simple, avoid explicit "think step by step", use a **developer message**, "Formatting re-enabled" on the first line to get Markdown back. Whether these rules still apply to GPT-5.5+/GPT-6 is **unverified** — the GPT-6 note that Astra defaults to Markdown suggests the markdown-suppression rule is model-specific.
 
 ## Relevance to this repo (relay prompt patterns, agents)
-This repo is a ChatGPT-Team relay that forwards to OpenAI (`app/api/forward_openai.py`,
-`app/api/tools_api.py`, `app/manifests/tools_manifest.json`). Practical takeaways:
-
-- **Route prompting by model family.** If the relay targets an o-series model,
-  strip injected CoT scaffolding and pass goals via a developer message; for
-  GPT-4.x/5.x targets, keep explicit instructions and optional CoT.
-- **Declare tools via the API `tools` field**, not by pasting tool docs into the
-  relayed prompt — matches OpenAI's measured best practice and keeps our
-  `tools_manifest.json` the single source of truth.
-- **Agentic reminders** (persistence + tool-calling + planning) belong in any
-  agent/system prompt the relay composes for multi-step tasks.
-- **Long-context relays**: repeat critical instructions at start and end of the
-  forwarded context; prefer Markdown/XML framing over JSON for bundled docs.
-- Honor **"Formatting re-enabled"** and developer-message semantics when relaying
-  to reasoning models so downstream markdown/formatting behaves as expected.
+- **Saved prompts are gone:** the Responses `prompt` param (prompt-object templates) is deprecated and "OpenAI scheduled the shutdown of saved prompts for November 30, 2026" (spec). Keep any prompts the relay or agents use in application code (`app/`, `examples/agents/`), versioned in git.
+- Don't route by "GPT vs o-series" any more; route by `reasoning.effort` and validate the value per model (Astra/6.1 Sol reject `none`).
+- Keep declaring tools via `tools` (the relay's `app/api/tools_api.py` manifest), not prompt text.
+- If a downstream consumer needs plain text, add an explicit "no Markdown, prose only" instruction for GPT-6-family targets.
+- When bumping `DEFAULT_MODEL` (currently `gpt-5.5`), re-baseline prompts rather than reusing them — that is OpenAI's stated guidance from GPT-5.5 on.
 
 ## Verify / TODO
-- Reconcile against live `platform.openai.com/docs/guides/prompt-engineering` and
-  `developers.openai.com/.../reasoning-best-practices` in a browser (both 403 here).
-- Pull the **GPT-5 prompting guide** (`developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide`)
-  and the **o3/o4-mini prompting guide** for family-specific deltas — not fully
-  captured here.
-- Confirm current default reasoning-effort behavior and any new model families
-  (GPT-5.x) vs. the guidance above; effort-level names/defaults drift.
-- Cross-check "Formatting re-enabled" and developer-message rules still apply to
-  the newest reasoning models.
+- Read the full Prompt guidance page per model in a browser (developers.openai.com blocked here); confirm structure headings and GPT-6 specifics.
+- Confirm developer-message and "Formatting re-enabled" behaviour on GPT-5.5+/GPT-6.
+- Confirm per-model `reasoning.effort` support and defaults (sources disagree on `none`).
+- Re-check cookbook `registry.yaml` for any new non-archived prompting guide.
