@@ -41,7 +41,7 @@ _ALLOWED_VIDEO_SIZES = {"720x1280", "1280x720", "1024x1792", "1792x1024"}
 # and keep a hidden catch-all for forward-compat endpoints.
 
 
-@router.post("/videos")
+@router.post("/videos", deprecated=True)
 async def create_video(request: Request) -> Response:
     """Create a new video generation job (JSON or multipart/form-data)."""
     info("→ [videos.create] %s %s", request.method, request.url.path)
@@ -65,35 +65,35 @@ async def create_video_legacy_generations(request: Request) -> Response:
     )
 
 
-@router.post("/videos/{video_id}/remix")
+@router.post("/videos/{video_id}/remix", deprecated=True)
 async def remix_video(video_id: str, request: Request) -> Response:
     """Create a remix of an existing video job."""
     info("→ [videos.remix] %s %s", request.method, request.url.path)
     return await forward_openai_request(request)
 
 
-@router.get("/videos")
+@router.get("/videos", deprecated=True)
 async def list_videos(request: Request) -> Response:
     """List video jobs."""
     info("→ [videos.list] %s %s", request.method, request.url.path)
     return await forward_openai_request(request)
 
 
-@router.get("/videos/{video_id}")
+@router.get("/videos/{video_id}", deprecated=True)
 async def retrieve_video(video_id: str, request: Request) -> Response:
     """Retrieve a single video job."""
     info("→ [videos.retrieve] %s %s", request.method, request.url.path)
     return await forward_openai_request(request)
 
 
-@router.delete("/videos/{video_id}")
+@router.delete("/videos/{video_id}", deprecated=True)
 async def delete_video(video_id: str, request: Request) -> Response:
     """Delete a single video job."""
     info("→ [videos.delete] %s %s", request.method, request.url.path)
     return await forward_openai_request(request)
 
 
-@router.get("/videos/{video_id}/content")
+@router.get("/videos/{video_id}/content", deprecated=True)
 async def download_video_content(video_id: str, request: Request) -> Response:
     """Download generated content (binary) for a video job."""
     info("→ [videos.content] %s %s", request.method, request.url.path)

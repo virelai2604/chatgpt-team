@@ -314,6 +314,10 @@ async def create_image_legacy(request: Request) -> Response:
 @router.post(
     "/images/variations",
     summary="Create image variations (multipart or JSON wrapper)",
+    # Deprecated upstream as of openai-python 60620821 (2026-12-07); it was not
+    # deprecated at the 10ee3f0d pin in August. Still served for direct callers,
+    # and already absent from the Actions subset.
+    deprecated=True,
     openapi_extra={
         "requestBody": {
             "content": {
