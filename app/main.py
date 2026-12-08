@@ -13,6 +13,7 @@ from app.api.sse import router as sse_router
 from app.api.tools_api import router as tools_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.mcp_oauth import build_provider, oauth_routes
 from app.mcp_server import mount_mcp
 from app.middleware.p4_orchestrator import P4OrchestratorMiddleware
 from app.middleware.relay_auth import RelayAuthMiddleware
@@ -94,6 +95,13 @@ def create_app() -> FastAPI:
     # MCP server at /mcp: the replacement for the Custom GPT Actions path, which
     # retires on 2026-12-11. Guarded by RelayAuthMiddleware like every /v1 route.
     holder["mcp"] = mount_mcp(app)
+
+    # OAuth 2.1 for /mcp (ChatGPT's custom-MCP setup offers OAuth or none, never a
+    # static key). Registered before the /.well-known static mount so the OAuth
+    # metadata routes win. RelayAuthMiddleware reads app.state.mcp_oauth.
+    app.state.mcp_oauth = build_provider()
+    if app.state.mcp_oauth is not None:
+        app.router.routes.extend(oauth_routes(app.state.mcp_oauth))
 
     # Static assets. RelayAuthMiddleware has always exempted /static/ (relay_auth.py:46)
     # but nothing ever mounted it, so every path under it 404'd — including the plugin

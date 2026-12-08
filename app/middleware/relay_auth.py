@@ -23,7 +23,26 @@ _PUBLIC_PATHS = {
     "/openapi.actions.json",
     "/docs",
     "/redoc",
+    # OAuth for /mcp (app/mcp_oauth.py). These authenticate the caller themselves:
+    # /token checks the client, /oauth/login checks RELAY_KEY.
+    "/authorize",
+    "/token",
+    "/register",
+    "/revoke",
+    "/oauth/login",
 }
+
+_MCP_PATH = "/mcp"
+
+
+def _unauthorized(request: Request, detail: str) -> JSONResponse:
+    """401, plus the OAuth challenge on /mcp so an MCP client knows where to log in."""
+    headers = {}
+    if request.url.path == _MCP_PATH:
+        from app.mcp_oauth import www_authenticate
+
+        headers["WWW-Authenticate"] = www_authenticate(getattr(request.app.state, "mcp_oauth", None))
+    return JSONResponse(status_code=401, content={"detail": detail}, headers=headers)
 
 
 def _extract_relay_key(request: Request) -> Optional[str]:
@@ -59,10 +78,7 @@ class RelayAuthMiddleware(BaseHTTPMiddleware):
         # (tests assert this).
         auth = (request.headers.get("Authorization") or "").strip()
         if auth and not auth.lower().startswith("bearer "):
-            return JSONResponse(
-                status_code=401,
-                content={"detail": "Authorization must be Bearer <relay_key> (or use X-Relay-Key)."},
-            )
+            return _unauthorized(request, "Authorization must be Bearer <relay_key> (or use X-Relay-Key).")
 
         # Auth is on but no key is configured. Fail loudly as a server fault rather
         # than 401ing every caller, which looks like a client problem.
@@ -75,11 +91,16 @@ class RelayAuthMiddleware(BaseHTTPMiddleware):
 
         provided = _extract_relay_key(request)
         if not provided:
-            return JSONResponse(status_code=401, content={"detail": "Missing relay key"})
+            return _unauthorized(request, "Missing relay key")
 
         # Constant-time compare: a plain `!=` short-circuits on the first differing
         # byte, which leaks the key one character at a time to a timing attack.
         if not hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
-            return JSONResponse(status_code=401, content={"detail": "Invalid relay key"})
+            # /mcp also accepts an OAuth access token minted by app/mcp_oauth.py:
+            # ChatGPT's MCP setup cannot send a static key.
+            oauth = getattr(request.app.state, "mcp_oauth", None)
+            if request.url.path == _MCP_PATH and oauth is not None and await oauth.load_access_token(provided):
+                return await call_next(request)
+            return _unauthorized(request, "Invalid relay key")
 
         return await call_next(request)

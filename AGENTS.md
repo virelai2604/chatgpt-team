@@ -54,9 +54,11 @@ Current endpoint surface (as of 2026-12-08; audited against `openai/openai-opena
 - BIFL retriever (read-only): `/v1/bifl/health`, `/v1/bifl/search`, `/v1/bifl/fetch` (search needs `BIFL_VECTOR_STORE_ID`).
 - MCP server at `/mcp` (`app/mcp_server.py`, Streamable HTTP, stateless, `mcp` 2.x):
   the primary ChatGPT path. Its tools call the relay's own routes in-process, so
-  add forwarding logic to the routes, never to the tools. Whether a ChatGPT plugin
-  can send the static relay key or needs OAuth 2.1 is still unverified. Check before
-  assuming either.
+  add forwarding logic to the routes, never to the tools. Auth: `RELAY_KEY` (scripts,
+  SDK) **or** an OAuth 2.1 access token from the relay's own single-owner authorization
+  server (`app/mcp_oauth.py`). ChatGPT's custom-MCP setup offers only OAuth or no auth,
+  so OAuth is how ChatGPT connects. The owner approves once on `/oauth/login` with
+  `RELAY_KEY`. OAuth tokens open `/mcp` only, never `/v1`.
 - Actions-safe OpenAPI subset served at `/openapi.actions.json` (legacy Custom GPT
   import). Custom GPTs retire 2026-12-11 and their Actions do not migrate to plugins.
   Keep it accurate, but do not grow it.
