@@ -6,11 +6,23 @@ Curated official OpenAI references relevant to the ChatGPT Team relay, local ret
 
 This is a navigation document only. It does not replace live official documentation and must not be treated as proof of current API behavior.
 
+Last refreshed **2026-12-08** against the refreshed summaries in `reference/openai/01_OpenAI_Docs_Summaries/`. Links marked *(not fetched)* follow OpenAI's URL pattern but were not confirmed; `developers.openai.com` blocks automated fetch.
+
 ## Change Detection
 
 - https://developers.openai.com/api/docs/changelog
 - https://developers.openai.com/api/docs/deprecations
 - https://developers.openai.com/api/docs/guides/latest-model
+
+## Models and Model Selection
+
+- https://developers.openai.com/api/docs/models
+- https://developers.openai.com/api/docs/guides/latest-model — start here; the GPT-6 family (Astra / Sol / Terra / Luna) is current, and `gpt-6.2-astra` is the spec's example model
+- https://developers.openai.com/api/docs/models/gpt-6.2-astra *(not fetched)*
+- https://developers.openai.com/api/docs/guides/prompt-guidance
+- https://openai.com/index/practical-guide-building-gpt-6/
+- https://developers.openai.com/api/docs/guides/upgrading-to-gpt-5p5 — the relay's `DEFAULT_MODEL` is `gpt-5.5`
+- https://developers.openai.com/api/docs/deprecations — `gpt-5`/`o3` shut down 2026-12-11; `gpt-4o`/`gpt-4.1` on 2027-01-14
 
 ## Responses and Retrieval
 
@@ -19,20 +31,23 @@ This is a navigation document only. It does not replace live official documentat
 - https://developers.openai.com/api/docs/guides/conversation-state
 - https://developers.openai.com/api/docs/guides/context-management
 - https://developers.openai.com/api/docs/guides/compaction
+- https://developers.openai.com/api/reference/resources/responses/methods/compact — the relay's `/v1/responses/compact` passes through to this
+- https://developers.openai.com/api/docs/guides/prompt-caching
 - https://developers.openai.com/api/docs/guides/tools
 - https://developers.openai.com/api/docs/guides/tools-file-search
 - https://developers.openai.com/api/docs/guides/retrieval
 - https://developers.openai.com/api/docs/api-reference/vector-stores
 
-## Evals and Grading
+## Evals: Deprecated — Migrate
 
-- https://developers.openai.com/api/docs/guides/evals
-- https://developers.openai.com/api/docs/guides/evaluation-best-practices
-- https://developers.openai.com/api/docs/guides/evaluation-getting-started
-- https://developers.openai.com/api/docs/guides/graders
-- https://developers.openai.com/api/docs/guides/trace-grading
-- https://developers.openai.com/api/docs/guides/agent-evals
-- https://developers.openai.com/api/docs/api-reference/evals
+The hosted **Evals API and Dashboard Evals shut down on 2026-11-30**. The spec marks every `/evals*` operation `deprecated: true` and names Promptfoo as the replacement. Do not build new eval maintenance on them.
+
+- https://developers.openai.com/api/docs/deprecations
+- https://github.com/openai/openai-cookbook/blob/main/examples/evaluation/moving-from-openai-evals-to-promptfoo.md — migration guide
+- https://github.com/openai/evals — the open-source framework is just a repo, so the shutdown does not affect it (dormant upstream)
+- https://developers.openai.com/api/docs/guides/graders — graders (`/fine_tuning/alpha/graders/*`) are **not** deprecated
+
+Legacy, kept for reading old runs only: `guides/evals`, `guides/evaluation-getting-started`, `guides/evaluation-best-practices`, `guides/agent-evals`, `guides/trace-grading`, `api-reference/evals`.
 
 ## Skills, Tools, and MCP
 
@@ -41,6 +56,8 @@ This is a navigation document only. It does not replace live official documentat
 - https://developers.openai.com/api/docs/guides/tools-connectors-mcp
 - https://developers.openai.com/api/docs/guides/tools-remote-mcp
 - https://developers.openai.com/api/docs/guides/tools-tool-search
+- https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling
+- https://developers.openai.com/api/docs/guides/secure-mcp-tunnels
 - https://developers.openai.com/api/docs/guides/agents/orchestration
 - https://developers.openai.com/api/docs/guides/agents/guardrails-approvals
 
@@ -54,6 +71,9 @@ This is a navigation document only. It does not replace live official documentat
 - https://developers.openai.com/api/docs/guides/cost-optimization
 
 ## ChatGPT Workspace and Product Surface
+
+- https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq — Custom GPTs retire 2026-12-11; Actions do not migrate
+- https://help.openai.com/en/articles/20001256-plugins-in-chatgpt
 
 - https://help.openai.com/en/articles/10169521-projects-in-chatgpt
 - https://help.openai.com/en/collections/3742473-chatgpt
@@ -80,19 +100,36 @@ This is a navigation document only. It does not replace live official documentat
 
 ## Agents SDK
 
-- https://openai.github.io/openai-agents-python/
+- https://openai.github.io/openai-agents-python/ — 0.x docs (stable: 0.26.2 on PyPI)
+- https://openai.github.io/openai-agents-python/beta/v1/ — v1 beta: Codex harness, imports move from `agents` to `openai_agents`
 - https://github.com/openai/openai-agents-python
+- https://github.com/openai/openai-agents-js — `@openai/agents` 0.23.1
 
-## Apps SDK
+## Agents API (hosted)
 
-- https://developers.openai.com/apps-sdk
-- https://developers.openai.com/apps-sdk/build
-- https://developers.openai.com/apps-sdk/reference
+A server-side product: agents, sessions, environments, memory stores and automations. It is separate from the SDK, and the relay does not forward `/v1/agents/*`.
 
-## Realtime
+- https://developers.openai.com/api/docs/guides/agents-api/overview
+- https://developers.openai.com/api/docs/guides/agents-api/multi-agent
+- https://developers.openai.com/api/docs/guides/agents-api/tools/vaults
+
+## Plugins and Apps SDK
+
+Since 2026-07-09 the docs live under `/plugins`, and apps are bundled into plugins. The relay's `/mcp` endpoint is the MCP server a plugin would point at.
+
+- https://developers.openai.com/plugins/build/plugins
+- https://developers.openai.com/plugins/build/chatgpt-ui
+- https://developers.openai.com/plugins/reference
+- https://developers.openai.com/plugins/deploy/submission
+- https://developers.openai.com/apps-sdk — legacy path; reported to redirect *(not fetched)*
+
+## Realtime and Live
 
 - https://developers.openai.com/api/docs/guides/realtime
 - https://developers.openai.com/api/docs/api-reference/realtime
+- https://developers.openai.com/api/docs/guides/realtime-webrtc — the supported browser pattern (the relay removed its realtime proxy)
+- https://developers.openai.com/api/reference/resources/live/methods/create — the Live API (`/live/sessions`, SIP calls), separate from Realtime
+- https://developers.openai.com/api/docs/guides/voice-sip
 
 ## API Keys, Projects, and Organizations
 
