@@ -182,3 +182,22 @@ def test_embeddings_route_preserves_upstream_error_status(client: TestClient, ht
     )
     assert resp.status_code == 404
     assert resp.json()["error"]["message"] == "model not found"
+
+
+def test_generate_image_defaults_to_a_live_model(client: TestClient, httpx_mock) -> None:
+    """Regression: the default was gpt-image-1, shut down 2026-10-23, so every call failed."""
+    import base64
+
+    png = base64.b64encode(b"\x89PNG\r\n\x1a\nfake").decode()
+    httpx_mock.add_response(
+        method="POST",
+        url="https://api.openai.com/v1/images/generations",
+        json={"created": 1, "data": [{"b64_json": png}]},
+    )
+    result = _call_tool(client, "generate_image", {"prompt": "a lamp"})
+    assert not result.get("isError"), result
+    assert result["content"][0]["type"] == "image"
+
+    sent = json.loads(httpx_mock.get_requests()[0].content)
+    assert sent["model"] == "gpt-image-2.6-sunburst"
+    assert sent["model"] != "gpt-image-1"
