@@ -50,6 +50,7 @@ from starlette.types import Receive, Scope, Send
 from app.core.config import settings
 
 MCP_PATH = "/mcp"
+IMAGE_MODEL = "gpt-image-2.6-sunburst"
 
 _READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 # Calls that spend OpenAI credits but change no stored state.
@@ -221,8 +222,12 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
         vector = first.get("embedding") or []
         return {"model": data.get("model"), "dimensions": len(vector), "embedding": vector, "usage": data.get("usage")}
 
+    # gpt-image-1 was shut down on 2026-10-23 (spec @21ddab3, x-openai-enum-deprecations),
+    # so the old default failed every call. gpt-image-2.6-sunburst is the current
+    # default of OpenAI's own image_generation tool. GPT image models always return
+    # base64, which is what this tool reads.
     @mcp.tool(title="Generate image", annotations=_GENERATIVE)
-    async def generate_image(prompt: str, model: str = "gpt-image-1", size: str = "1024x1024") -> Image:
+    async def generate_image(prompt: str, model: str = IMAGE_MODEL, size: str = "1024x1024") -> Image:
         """Generate one image with the OpenAI Images API and return it as PNG."""
         data = await _call("POST", "/v1/images/generations", {"prompt": prompt, "model": model, "size": size, "n": 1})
         first = (data.get("data") or [{}])[0]
