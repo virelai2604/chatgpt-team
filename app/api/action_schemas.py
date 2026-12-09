@@ -175,7 +175,7 @@ IMAGES_GENERATIONS_BODY = _json_body(
         "required": ["prompt"],
         "properties": {
             "prompt": {"type": "string", "description": "A text description of the desired image(s)."},
-            "model": {"type": "string", "description": "Image model ID, e.g. gpt-image-1."},
+            "model": {"type": "string", "description": "Image model ID, e.g. gpt-image-2.6-sunburst (gpt-image-1 shut down 2026-10-23)."},
             "n": {"type": "integer", "minimum": 1, "maximum": 10, "default": 1},
             "size": {"type": "string", "description": "e.g. 1024x1024, 1536x1024, 1024x1536, or auto."},
             "quality": {"type": "string", "description": "e.g. low, medium, high, or auto."},
