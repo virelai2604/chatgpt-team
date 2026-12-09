@@ -203,6 +203,17 @@ OpenAI Workspace Project (see `docs/status/`, `docs/policies/`, `reference/manif
 - `reference/manifests/manifest_20260814.json`
 - `reference/manifests/archive_members_20260814.json`
 
+## OpenAI API Surface Delta
+
+Machine-checked diff of the official OpenAPI document between pinned commits —
+the companion to the docs summaries, which are written from the docs pages:
+
+- `reference/openai/api-surface-delta-20260815-to-20261208.md` — +76 paths, 0 removed,
+  7 new endpoint groups (`/agents` alone has 37 paths), and 8 newly deprecated paths,
+  one of which (`/v1/images/variations`) the relay serves.
+
+Reproduce with `scripts/audit_upstream_paths.py <path-to-openapi.transformed.yml>`.
+
 ## OpenAI Upstream Reference Pins
 
 Dated commit pins for referenced OpenAI upstream repositories (pointer-only; not vendored):
