@@ -64,9 +64,17 @@ def _group(path: str) -> str:
     return "/" + path.strip("/").split("/")[0]
 
 
-def _is_deprecated(doc: dict, path: str) -> bool:
+def _deprecated_methods(doc: dict, path: str) -> set[str]:
+    """The methods on `path` that are marked deprecated.
+
+    Per-method, not per-path. Collapsing a path's methods with any() hides drift:
+    with GET and POST both deprecated upstream, un-marking only GET still leaves
+    the path "deprecated" because POST is, and the audit reports nothing. Codex
+    caught this on #80; reproduced by un-marking GET /v1/videos alone, which the
+    old version passed and the per-operation test in tests/ correctly failed.
+    """
     ops = doc["paths"].get(path) or {}
-    return any((ops.get(m) or {}).get("deprecated") for m in METHODS)
+    return {m for m in METHODS if (ops.get(m) or {}).get("deprecated")}
 
 
 def main(spec_path: str) -> int:
@@ -102,14 +110,17 @@ def main(spec_path: str) -> int:
         up = _strip_v1(p)
         if up not in official:
             continue
-        up_dep = _is_deprecated(spec, up)
-        relay_dep = _is_deprecated(served_doc, p)
-        if up_dep != relay_dep:
-            drift.append((p, up_dep, relay_dep))
+        upstream_dep = _deprecated_methods(spec, up)
+        relay_dep = _deprecated_methods(served_doc, p)
+        # Only methods the relay actually serves can drift.
+        served_methods = {m for m in METHODS if m in (served_doc["paths"].get(p) or {})}
+        for method in sorted(served_methods):
+            if (method in upstream_dep) != (method in relay_dep):
+                drift.append((f"{method.upper()} {p}", method in upstream_dep, method in relay_dep))
 
     print(f"== deprecation drift ({len(drift)})")
-    for p, up_dep, relay_dep in drift:
-        print(f"   {p}: upstream deprecated={up_dep}, relay deprecated={relay_dep}")
+    for name, up_dep, relay_dep in drift:
+        print(f"   {name}: upstream deprecated={up_dep}, relay deprecated={relay_dep}")
     if not drift:
         print("   none — the relay's markers match upstream.")
     print()
