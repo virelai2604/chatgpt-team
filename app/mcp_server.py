@@ -144,12 +144,14 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
     @mcp.tool(title="Search BIFL knowledge", annotations=_READ_ONLY)
     async def search(query: str) -> Dict[str, Any]:
         """Search the owner's BIFL knowledge base. Returns ids to pass to `fetch`."""
-        data = await _call("POST", "/v1/bifl/search", {"query": query, "limit": 10})
+        data = await _call("POST", "/v1/bifl/search", {"query": query, "limit": 20})
         results = []
+        seen = set()
         for item in data.get("results") or []:
             file_id = item.get("file_id")
-            if not file_id:
+            if not isinstance(file_id, str) or not file_id.strip() or file_id in seen:
                 continue
+            seen.add(file_id)
             results.append(
                 {
                     "id": file_id,
@@ -157,6 +159,8 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
                     "url": f"https://ai.lafiel.me/v1/bifl/fetch#{file_id}",
                 }
             )
+            if len(results) >= 10:
+                break
         out: Dict[str, Any] = {"results": results}
         if data.get("note"):
             out["note"] = data["note"]
