@@ -201,3 +201,88 @@ def test_generate_image_defaults_to_a_live_model(client: TestClient, httpx_mock)
     sent = json.loads(httpx_mock.get_requests()[0].content)
     assert sent["model"] == "gpt-image-2.6-sunburst"
     assert sent["model"] != "gpt-image-1"
+
+
+
+# B-008: mocked, configured-store MCP search; no production vector store.
+B008_STORE = "vs_b008_mock_only"
+B008_URL = f"https://api.openai.com/v1/vector_stores/{B008_STORE}/search"
+
+
+def _b008_mock_search(monkeypatch, httpx_mock, data):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", B008_STORE)
+    httpx_mock.add_response(method="POST", url=B008_URL, json={"data": data})
+
+
+def _b008_request_limit(httpx_mock, expected):
+    requests = httpx_mock.get_requests()
+    assert len(requests) == 1
+    sent = json.loads(requests[0].content)
+    assert sent["max_num_results"] == expected, "B008 expected raw overfetch limit 20"
+    assert sent["query"] == "b008-probe"
+
+
+def test_b008_search_unique_contract(client, monkeypatch, httpx_mock):
+    _b008_mock_search(monkeypatch, httpx_mock, [
+        {"file_id": "file-A", "filename": "First", "score": 0.9},
+        {"file_id": "file-B", "filename": "", "score": 0.8},
+        {"file_id": "file-A", "filename": "Later", "score": 0.7},
+        {"file_id": None, "score": 0.6},
+        {"file_id": "", "score": 0.5},
+        {"file_id": 123, "score": 0.4},
+        {"file_id": " ", "score": 0.3},
+    ])
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert not result.get("isError"), result
+    _b008_request_limit(httpx_mock, 20)
+    assert _payload(result) == {"results": [
+        {"id": "file-A", "title": "First", "url": "https://ai.lafiel.me/v1/bifl/fetch#file-A"},
+        {"id": "file-B", "title": "file-B", "url": "https://ai.lafiel.me/v1/bifl/fetch#file-B"},
+    ]}
+
+
+def test_b008_search_cap_and_order(client, monkeypatch, httpx_mock):
+    data = [{"file_id": "file-0"}] * 8 + [
+        {"file_id": f"file-{i}", "score": 0.8} for i in range(1, 13)
+    ]
+    _b008_mock_search(monkeypatch, httpx_mock, data)
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert not result.get("isError"), result
+    _b008_request_limit(httpx_mock, 20)
+    hits = _payload(result)["results"]
+    assert [hit["id"] for hit in hits] == [f"file-{i}" for i in range(10)]
+    assert all(set(hit) == {"id", "title", "url"} for hit in hits)
+
+
+def test_b008_search_empty_configured_store(client, monkeypatch, httpx_mock):
+    _b008_mock_search(monkeypatch, httpx_mock, [])
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert not result.get("isError"), result
+    _b008_request_limit(httpx_mock, 20)
+    assert _payload(result) == {"results": []}
+
+
+def test_b008_rest_search_unchanged(client, monkeypatch, httpx_mock):
+    data = [
+        {"file_id": "file-A", "filename": "A", "score": 0.9, "content": [{"type": "text", "text": "one"}]},
+        {"file_id": "file-A", "filename": "A", "score": 0.7, "content": [{"type": "text", "text": "two"}]},
+    ]
+    _b008_mock_search(monkeypatch, httpx_mock, data)
+    response = client.post(
+        "/v1/bifl/search", json={"query": "b008-probe", "limit": 10},
+        headers={"Authorization": f"Bearer {KEY}"},
+    )
+    assert response.status_code == 200, response.text
+    _b008_request_limit(httpx_mock, 10)
+    assert response.json()["results"] == data
+
+
+def test_b008_search_upstream_error(client, monkeypatch, httpx_mock):
+    import httpx
+
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", B008_STORE)
+    httpx_mock.add_exception(httpx.ConnectError("simulated failure"), method="POST", url=B008_URL)
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert result.get("isError") is True
+    assert "502" in result["content"][0]["text"]
+    _b008_request_limit(httpx_mock, 20)
