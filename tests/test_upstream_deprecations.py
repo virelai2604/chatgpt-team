@@ -58,6 +58,13 @@ RETIRED_UPSTREAM = {
     "POST /v1/actions/videos/{video_id}/remix",
 }
 
+# Operations the relay itself marks deprecated that OpenAI never served: legacy
+# aliases kept for old callers and rewritten to a real upstream path. Not upstream
+# deprecations, so they are tracked apart from DEPRECATED_UPSTREAM.
+RELAY_DEPRECATED_ALIASES = {
+    "POST /v1/images",  # -> /v1/images/generations; see app/routes/images.py
+}
+
 METHODS = ("get", "post", "put", "patch", "delete")
 
 
@@ -129,3 +136,27 @@ def test_retired_routes_are_not_served(monkeypatch: pytest.MonkeyPatch) -> None:
             url = path.replace("{video_id}", "video_123")
             status = client.request(method, url, json={}).status_code
             assert status in (404, 405), f"{name} answered {status}; it should not be routed"
+
+
+def test_every_deprecated_op_is_accounted_for() -> None:
+    """An empty DEPRECATED_UPSTREAM must mean 'none', not 'nobody updated this'.
+
+    The marker tests above iterate DEPRECATED_UPSTREAM, so with that set empty
+    they pass unconditionally. This one starts from the relay's own schema instead:
+    every operation marked deprecated must be listed in exactly one set.
+    """
+    marked = {name for name, op in _served_ops().items() if op.get("deprecated")}
+    # Non-vacuity: POST /v1/images is a known deprecated alias. If nothing is
+    # marked at all, the schema walk is broken, not clean.
+    assert marked, "no operation is marked deprecated; the schema walk found nothing"
+
+    tracked = DEPRECATED_UPSTREAM | RELAY_DEPRECATED_ALIASES
+    unaccounted = sorted(marked - tracked)
+    assert not unaccounted, (
+        f"marked deprecated in the relay's schema but tracked nowhere: {unaccounted}. "
+        "Add each to DEPRECATED_UPSTREAM (OpenAI deprecated it) or "
+        "RELAY_DEPRECATED_ALIASES (a relay-only alias)."
+    )
+
+    stale = sorted(RELAY_DEPRECATED_ALIASES - marked)
+    assert not stale, f"listed as deprecated aliases but not marked deprecated: {stale}"
