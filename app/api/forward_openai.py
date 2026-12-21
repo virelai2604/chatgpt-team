@@ -307,7 +307,7 @@ async def forward_openai_request(
             timeout=timeout_s,
         )
     except httpx.HTTPError as e:
-        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}: {e}") from e
+        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}") from e
 
     if _is_upload_parts_path(upstream_path_final) and upstream_resp.status_code >= 400:
         summary = _summarize_upstream_error(
@@ -406,7 +406,7 @@ async def forward_openai_method_path(
             timeout=timeout_s,
         )
     except httpx.HTTPError as e:
-        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}: {e}") from e
+        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}") from e
 
     return Response(
         content=upstream_resp.content,
@@ -437,7 +437,7 @@ async def forward_embeddings_create(
         url = build_upstream_url("/v1/embeddings")
         resp = await client.post(url, headers=headers, json=body, timeout=timeout_s)
     except httpx.HTTPError as e:
-        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}: {e}") from e
+        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}") from e
 
     # Even for non-2xx, OpenAI returns JSON error bodies; pass through as dict when possible.
     # Non-2xx is raised with the upstream status so the route cannot report it as 200.
