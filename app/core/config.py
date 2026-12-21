@@ -108,7 +108,6 @@ class Settings:
     # OpenAI upstream
     OPENAI_API_BASE: str
     OPENAI_API_KEY: str
-    OPENAI_ASSISTANTS_BETA: str
     OPENAI_ORGANIZATION: Optional[str]
     OPENAI_PROJECT: Optional[str]
 
@@ -186,10 +185,6 @@ class Settings:
     @openai_base_url.setter
     def openai_base_url(self, value: str) -> None:
         self.OPENAI_API_BASE = value
-
-    @property
-    def openai_assistants_beta(self) -> str:
-        return self.OPENAI_ASSISTANTS_BETA
 
     @property
     def openai_organization(self) -> Optional[str]:
@@ -270,7 +265,6 @@ def get_settings() -> Settings:
     openai_api_base = _get_env("OPENAI_API_BASE", "https://api.openai.com") or "https://api.openai.com"
     # Allow empty key so the server can start; forwarder should reject requests if missing.
     openai_api_key = _get_env("OPENAI_API_KEY", "") or ""
-    openai_assistants_beta = _get_env("OPENAI_ASSISTANTS_BETA", "assistants=v2") or "assistants=v2"
     openai_organization = os.getenv("OPENAI_ORGANIZATION")
     openai_project = os.getenv("OPENAI_PROJECT")
 
@@ -321,7 +315,6 @@ def get_settings() -> Settings:
         LOG_COLOR=log_color,
         OPENAI_API_BASE=openai_api_base,
         OPENAI_API_KEY=openai_api_key,
-        OPENAI_ASSISTANTS_BETA=openai_assistants_beta,
         OPENAI_ORGANIZATION=openai_organization,
         OPENAI_PROJECT=openai_project,
         DEFAULT_MODEL=default_model,

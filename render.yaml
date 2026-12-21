@@ -6,7 +6,7 @@
 #
 # This file documents the live service. The service was created manually, so
 # Render reads the dashboard, not this manifest — keep them in step by hand.
-# Verified against the dashboard: Auto-Deploy "On Commit", branch main,
+# Verified against the dashboard: Auto-Deploy "After CI Checks Pass", branch main,
 # build `pip install -r requirements.txt`, start `uvicorn app.main:app`.
 # ==============================================================
 
@@ -20,9 +20,8 @@ services:
     plan: starter
 
     # BIFL: Use the current Blueprint field (replaces deprecated autoDeploy).
-    # commit = redeploy on every push to the tracked branch (matches the live
-    # dashboard setting "Auto-Deploy: On Commit").
-    autoDeployTrigger: commit
+    # checksPass = redeploy after CI checks pass on the tracked branch.
+    autoDeployTrigger: checksPass
 
     buildCommand: |
       pip install --upgrade pip
@@ -49,9 +48,6 @@ services:
       - key: OPENAI_API_KEY
         sync: false
 
-      - key: OPENAI_ASSISTANTS_BETA
-        value: assistants=v2
-
       # -------- Auth (recommended ON for production) --------
       - key: RELAY_AUTH_ENABLED
         value: true
@@ -71,7 +67,7 @@ services:
 
       # -------- Default models --------
       - key: DEFAULT_MODEL
-        value: gpt-5.5
+        value: gpt-6.2-sol
 
       # -------- Relay identity / runtime --------
       - key: RELAY_HOST

@@ -85,12 +85,19 @@ async def bifl_search(req: SearchRequest):
             content={"object": "bifl.search", "error": f"upstream error: {type(exc).__name__}"},
         )
 
+    if not 200 <= r.status_code < 300:
+        return JSONResponse(status_code=502, content={"object": "bifl.search", "error": "upstream search failed"})
     try:
         data = r.json()
-    except Exception:
-        data = {}
+    except (ValueError, TypeError):
+        return JSONResponse(status_code=502, content={"object": "bifl.search", "error": "invalid upstream JSON"})
+    if not isinstance(data, dict) or not isinstance(data.get("data"), list):
+        return JSONResponse(status_code=502, content={"object": "bifl.search", "error": "invalid upstream result shape"})
     results: List[Dict[str, Any]] = []
-    for item in (data.get("data") or []):
+    items = data.get("data") if isinstance(data, dict) else None
+    for item in items:
+        if not isinstance(item, dict):
+            continue
         results.append(
             {
                 "file_id": item.get("file_id"),
