@@ -32,6 +32,16 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 | `@openai/agents` (JS) | v0.23.1 | — |
 | `mcp` (MCP Python SDK, used by `/mcp`) | 2.3.0 | `>=2.3,<3.0` |
 
+> **Spot-check 2026-12-21** (read from shallow clones at HEAD, not from PyPI; the
+> numbers above are the 2026-12-08 PyPI check and have not been re-run):
+> `openai-node` is **7.80.0** (2026-12-19) and its `engines.node` floor is now
+> **>= 22.0.0**, not Node 20 — see `reference/openai/node-sdk/openai-node.md`.
+> `openai-agents` is **0.28.0** (2026-12-18) and declares **`openai>=3.48.0,<4`**,
+> not `openai>=3.0,<4`; the `examples/agents` pin of `>=0.21,<0.22` is what keeps
+> this repo's `openai>=3.0,<4.0` consistent, so raise both together or neither.
+> `openai-cli` is **v1.66.1** (2026-12-20); `tiktoken` **0.14.0**; Codex CLI
+> **rust-v0.179.0**.
+
 
 ---
 
@@ -44,6 +54,21 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 | `openai/openai-cookbook` | **Examples & guides** (notebooks) | https://github.com/openai/openai-cookbook |
 | `openai/plugins` | Codex plugins (successor to `openai/skills`) | https://github.com/openai/plugins |
 | `openai/openai-openapi` | **OpenAPI spec** — what the relay's routes are audited against | https://github.com/openai/openai-openapi |
+
+In-repo snapshots of these (pointer-only, provenance-stamped, refreshed 2026-12-21
+from shallow clones):
+
+- `reference/openai/github-openai/openai-python.md`
+- `reference/openai/agents-sdk/openai-agents-sdk.md`
+- `reference/openai/node-sdk/openai-node.md`
+- `reference/openai/cookbook/openai-cookbook-selected.md`
+- `reference/openai/github-openai/openai-openapi.md` — the publication point for the
+  OpenAPI document, and the measured comparison against the copies inside
+  `openai-python` (272 vs 267 paths) and `openai-cli` (249)
+- `reference/openai/github-openai/codex.md`, `openai-cli.md`, `tiktoken.md`
+- `reference/openai/github-openai/evals.md` — **dormant upstream since 2026-04-14**
+- `reference/openai/github-openai/openai-quickstart-python.md` — **dormant upstream
+  since 2024-02-29**; Assistants-API-era examples, kept as a record, not a template
 
 ## 2. API Platform & Developer docs
 
@@ -226,6 +251,12 @@ Dated commit pins for referenced OpenAI upstream repositories (pointer-only; not
   batches into one file and refreshes every pin. 12 of the 14 repositories had moved in the
   ~4 months the earlier pins went unrefreshed; `openai/evals` and `openai/chatgpt-retrieval-plugin`
   were unchanged because upstream is dormant, not because verification failed.
+  **Refreshed in place 2026-12-21** by the reference sweep: first pins added for
+  `openai/openai-openapi` and `openai/openai-quickstart-python` (16 repos now), and
+  8 pins re-verified by clone — `openai-cookbook`, `openai-agents-python`,
+  `openai-node`, `openai-cli`, `codex` and `openai-python` had all moved in 13 days;
+  `evals` and `tiktoken` had not. Per-repo `verified_at` says which pins that sweep
+  re-verified and which still date from 2026-12-08.
 
 ## OpenAI Skills & Plugins Resource Pack
 
