@@ -22,8 +22,8 @@ Design
   survives Render restarts and scale-out. None of the tools stream.
 * **Curated, not exhaustive.** Mirrors `actions_openapi_groups` in
   `app/api/tools_api.py`, minus file uploads (which need multipart bytes the
-  MCP tool-call shape does not carry) and minus the deprecated image-variation
-  and Sora video endpoints.
+  MCP tool-call shape does not carry). Image variations and Sora video are not
+  served at all: both were shut down upstream in 2026.
 
 `search` and `fetch` use the shape ChatGPT expects for knowledge sources:
 `search` returns `{"results": [{"id", "title", "url"}]}` and `fetch` returns

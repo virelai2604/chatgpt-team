@@ -22,8 +22,10 @@ These are the primary relay endpoints mirroring OpenAI-style paths (where safe).
 Examples:
 - `/v1/responses`
 - `/v1/embeddings`
-- `/v1/images/*`
-- `/v1/videos/*` (canonical forwarding; some paths require wrappers for Actions)
+- `/v1/images/generations`, `/v1/images/edits`
+
+Sora video (`/v1/videos/*`) and image variations were removed in 2026-12: both were
+shut down upstream. See AGENTS.md, "Removed, deliberately".
 
 ### 2) Actions-safe wrappers (`/v1/actions/*`)
 Actions cannot reliably call multipart or binary endpoints; wrappers convert JSON (often base64) into upstream-compatible requests.
@@ -31,8 +33,7 @@ Actions cannot reliably call multipart or binary endpoints; wrappers convert JSO
 Examples:
 - `/v1/actions/files/upload` (JSON → multipart for `/v1/files`)
 - `/v1/actions/uploads/*` (resumable upload wrappers)
-- `/v1/actions/images/edits`, `/v1/actions/images/variations` (JSON wrapper surfaces)
-- `/v1/actions/videos` + `/v1/actions/videos/generations` + `/v1/actions/videos/{video_id}/remix`
+- `/v1/actions/images/edits` (JSON wrapper surface)
 - `/v1/actions/responses/stream` (SSE wrapper)
 
 ### 3) Guarded proxy (`/v1/proxy`)
@@ -42,7 +43,7 @@ Generic relay endpoint that forwards allowlisted upstream paths only.
 - Explicit blocks for:
   - `:` paths (e.g. `/v1/responses:stream`)
   - `/content` binary downloads
-  - multipart endpoints (e.g. `/v1/files`, `/v1/videos`)
+  - multipart endpoints (e.g. `/v1/files`, `/v1/images/edits`)
 
 ### 4) OpenAPI outputs
 - Full schema: `GET /openapi.json`

@@ -3,16 +3,18 @@
 
 Why this exists
 ---------------
-The relay keeps serving endpoints OpenAI has deprecated, deliberately: direct
-callers should not break on OpenAI's schedule. The convention established for the
-Sora video routes is to keep serving them but withdraw them from the Actions
-subset, so models are not pointed at something going away.
+The relay keeps serving endpoints OpenAI has deprecated but not yet switched off:
+direct callers should not break on OpenAI's schedule. Such a route is marked
+`deprecated=True` in the relay's own OpenAPI document and withdrawn from the
+Actions subset, so models are not pointed at something going away.
 
-What was missing is the third part: saying so in the relay's own OpenAPI document.
+Once an endpoint stops working upstream it is deleted instead, as realtime was.
 Between the 2026-08-15 pin (10ee3f0d) and the 2026-12-08 pin (60620821), OpenAI
-newly deprecated 8 paths. Two are served here -- `/v1/images/variations` and the
-`/v1/videos` family -- and none of the seven affected operations carried
-`deprecated=True`, so the relay advertised them as current for four months.
+deprecated 8 paths; the two the relay served -- `/v1/images/variations` and the
+`/v1/videos` family -- were marked here first, then deleted in 2026-12 once
+openai/openai-openapi@84a02f9 confirmed both were shut down (variations retired
+2026-05-12 with HTTP 410; the Videos API and Sora models on 2026-09-24).
+`RETIRED_UPSTREAM` pins that they stay gone.
 
 This test pins the expected set. It makes no network call: whether OpenAI has
 since deprecated more is a refresh decision, not a test failure, and
@@ -29,20 +31,38 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import settings
 from app.main import app
 
 pytestmark = pytest.mark.unit
 
-# Operations OpenAI marks deprecated, as of the pinned spec commit
-# 606208213935df7e5c6cea1f23547fc78d42bb9f (openai-python, 2026-12-07).
-DEPRECATED_UPSTREAM = {
+# Operations OpenAI marks deprecated that the relay still serves. Empty since
+# 2026-12-21: both entries (variations, videos) were shut down upstream and the
+# routes deleted. Add an entry here, and deprecated=True on the route, when the
+# audit script reports new deprecation drift.
+DEPRECATED_UPSTREAM: set[str] = set()
+
+# Operations shut down upstream and therefore deleted from the relay.
+RETIRED_UPSTREAM = {
     "POST /v1/images/variations",
+    "POST /v1/actions/images/variations",
     "GET /v1/videos",
     "POST /v1/videos",
+    "POST /v1/videos/generations",
     "GET /v1/videos/{video_id}",
     "DELETE /v1/videos/{video_id}",
     "GET /v1/videos/{video_id}/content",
     "POST /v1/videos/{video_id}/remix",
+    "POST /v1/actions/videos",
+    "POST /v1/actions/videos/generations",
+    "POST /v1/actions/videos/{video_id}/remix",
+}
+
+# Operations the relay itself marks deprecated that OpenAI never served: legacy
+# aliases kept for old callers and rewritten to a real upstream path. Not upstream
+# deprecations, so they are tracked apart from DEPRECATED_UPSTREAM.
+RELAY_DEPRECATED_ALIASES = {
+    "POST /v1/images",  # -> /v1/images/generations; see app/routes/images.py
 }
 
 METHODS = ("get", "post", "put", "patch", "delete")
@@ -79,8 +99,8 @@ def test_deprecated_routes_are_still_served() -> None:
     """Deprecation withdraws advertising, not capability.
 
     Direct callers must keep working until OpenAI actually removes the endpoint;
-    this is what separates the video/variations treatment from realtime, which was
-    deleted outright because it 404'd upstream.
+    this is what separates deprecation from retirement (realtime, videos,
+    variations), which deletes the route outright.
     """
     served = set(app.openapi()["paths"])
     for name in sorted(DEPRECATED_UPSTREAM):
@@ -98,3 +118,45 @@ def test_deprecated_routes_are_not_advertised_to_chatgpt() -> None:
         f"deprecated paths are in the Actions subset: {leaked}. "
         "Remove their group from actions_openapi_groups in _build_manifest()."
     )
+
+
+def test_retired_routes_are_not_served(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A route that can only fail upstream is deleted, not kept as a trap."""
+    # Auth off, or RelayAuthMiddleware answers 401 before routing and the status
+    # check below passes without proving anything about the route table.
+    monkeypatch.setattr(settings, "RELAY_AUTH_ENABLED", False, raising=False)
+
+    ops = _served_ops()
+    still = sorted(n for n in RETIRED_UPSTREAM if n in ops)
+    assert not still, f"retired upstream but still served: {still}"
+
+    with TestClient(app) as client:
+        for name in sorted(RETIRED_UPSTREAM):
+            method, path = name.split(" ", 1)
+            url = path.replace("{video_id}", "video_123")
+            status = client.request(method, url, json={}).status_code
+            assert status in (404, 405), f"{name} answered {status}; it should not be routed"
+
+
+def test_every_deprecated_op_is_accounted_for() -> None:
+    """An empty DEPRECATED_UPSTREAM must mean 'none', not 'nobody updated this'.
+
+    The marker tests above iterate DEPRECATED_UPSTREAM, so with that set empty
+    they pass unconditionally. This one starts from the relay's own schema instead:
+    every operation marked deprecated must be listed in exactly one set.
+    """
+    marked = {name for name, op in _served_ops().items() if op.get("deprecated")}
+    # Non-vacuity: POST /v1/images is a known deprecated alias. If nothing is
+    # marked at all, the schema walk is broken, not clean.
+    assert marked, "no operation is marked deprecated; the schema walk found nothing"
+
+    tracked = DEPRECATED_UPSTREAM | RELAY_DEPRECATED_ALIASES
+    unaccounted = sorted(marked - tracked)
+    assert not unaccounted, (
+        f"marked deprecated in the relay's schema but tracked nowhere: {unaccounted}. "
+        "Add each to DEPRECATED_UPSTREAM (OpenAI deprecated it) or "
+        "RELAY_DEPRECATED_ALIASES (a relay-only alias)."
+    )
+
+    stale = sorted(RELAY_DEPRECATED_ALIASES - marked)
+    assert not stale, f"listed as deprecated aliases but not marked deprecated: {stale}"

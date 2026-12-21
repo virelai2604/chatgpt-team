@@ -67,8 +67,7 @@ _BLOCKED_SUFFIXES: Tuple[str, ...] = (
 
 _BLOCKED_METHOD_PATH_REGEX: Set[Tuple[str, re.Pattern[str]]] = {
     ("POST", re.compile(r"^/v1/files$")),
-    ("POST", re.compile(r"^/v1/images/(edits|variations)$")),
-    ("POST", re.compile(r"^/v1/videos$")),  # create video is multipart/form-data
+    ("POST", re.compile(r"^/v1/images/edits$")),
 }
 
 # Allowlist: (methods, regex)
@@ -98,11 +97,6 @@ _ALLOWLIST: Tuple[Tuple[Set[str], re.Pattern[str]], ...] = (
     # ---- Images (JSON only: generations) ----
     ({"POST"}, re.compile(r"^/v1/images/generations$")),
     ({"POST"}, re.compile(r"^/v1/images$")),
-
-    # ---- Videos (metadata only via proxy; content is binary, create is multipart) ----
-    ({"GET"}, re.compile(r"^/v1/videos$")),
-    ({"GET"}, re.compile(r"^/v1/videos/[^/]+$")),
-    ({"DELETE"}, re.compile(r"^/v1/videos/[^/]+$")),
 
     # ---- Vector Stores (JSON) ----
     ({"GET"}, re.compile(r"^/v1/vector_stores$")),

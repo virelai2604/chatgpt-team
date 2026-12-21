@@ -4,8 +4,8 @@
 1. /v1/responses/compact is a pass-through to OpenAI's compact endpoint. It used
    to rebuild the body as a plain /v1/responses call and relabel the reply, so
    nothing was ever compacted and several fields were silently dropped.
-2. /v1/images/variations is deprecated upstream, so it is not advertised to
-   ChatGPT. It is still served for direct callers.
+2. /v1/images/variations was retired upstream on 2026-05-12 (HTTP 410), so it is
+   no longer served at all, nor its /v1/actions wrapper.
 3. The manifest no longer lists /v1/uploads/{upload_id}, which neither the relay
    nor OpenAI serves.
 """
@@ -85,10 +85,16 @@ def test_compact_schema_is_the_compact_body_not_create_response(client: TestClie
     assert "temperature" not in props, "compact does not take sampling params"
 
 
-def test_image_variations_served_but_not_advertised(client: TestClient) -> None:
+def test_image_variations_removed(client: TestClient) -> None:
     actions = client.get("/openapi.actions.json").json()["paths"]
-    assert not [p for p in actions if "variations" in p], "deprecated upstream; do not point ChatGPT at it"
-    assert "/v1/images/variations" in client.get("/openapi.json").json()["paths"]
+    assert not [p for p in actions if "variations" in p], "retired upstream; do not point ChatGPT at it"
+    served = client.get("/openapi.json").json()["paths"]
+    assert not [p for p in served if "variations" in p], "retired upstream (HTTP 410); must not be served"
+    # Edits and generations are the replacement and must survive the removal.
+    assert "/v1/images/edits" in served
+    assert "/v1/images/generations" in served
+    assert "/v1/actions/images/edits" in served
+    assert client.post("/v1/images/variations", json={}).status_code == 404
 
 
 def test_manifest_lists_only_served_paths(client: TestClient) -> None:

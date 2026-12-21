@@ -22,7 +22,6 @@ from . import (
     responses,
     uploads,
     vector_stores,
-    videos,
 )
 
 
@@ -60,14 +59,12 @@ def register_routes(app: _RouterLike) -> None:
     # Actions wrappers (JSON-friendly routes used by ChatGPT Actions)
     app.include_router(images.actions_router)   # /v1/actions/images/*
     app.include_router(uploads.actions_router)  # /v1/actions/uploads/*
-    app.include_router(videos.actions_router)   # /v1/actions/videos/*
 
     # Core OpenAI resource families
     app.include_router(responses.router)   # /v1/responses
     app.include_router(chat.router)        # /v1/chat/completions (OpenAI SDK)
     app.include_router(embeddings.router)  # /v1/embeddings
     app.include_router(images.router)      # /v1/images
-    app.include_router(videos.router)      # /v1/videos
     app.include_router(models.router)      # /v1/models (upstream inventory)
 
     # Files & uploads (multipart, binary content)
