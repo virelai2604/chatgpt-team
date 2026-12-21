@@ -62,7 +62,7 @@ RESPONSES_BODY = _json_body(
         "properties": {
             "model": {
                 "type": "string",
-                "description": "Model ID, e.g. gpt-5.5. Defaults to the relay's DEFAULT_MODEL when omitted.",
+                "description": "Model ID, e.g. gpt-6.2-sol. Supply explicitly; the relay forwards this request body without inserting a default.",
             },
             "input": {
                 "description": "A string prompt, or the structured input array the Responses API accepts.",
