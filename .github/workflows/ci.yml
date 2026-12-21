@@ -163,6 +163,12 @@ jobs:
 
       - name: Run integration tests against the local relay
         env:
+          # async_client imports the app in-process; it does not inherit the
+          # environment of the uvicorn process above. Keep this offline-only.
+          APP_MODE: test
+          ENVIRONMENT: test
+          RELAY_MODELS_TEST_FIXTURE: "1"
+          OPENAI_API_KEY: ""
           RELAY_BASE_URL: http://127.0.0.1:8099
           RELAY_BASE: http://127.0.0.1:8099
           RELAY_KEY: ci-integration-key
