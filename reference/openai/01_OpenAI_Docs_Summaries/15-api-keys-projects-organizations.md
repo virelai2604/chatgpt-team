@@ -10,8 +10,8 @@ source_urls:
   - https://github.com/openai/openai-openapi
   - https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml
   - https://developers.openai.com/api/reference/administration
-fetched: 2026-12-08
-fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — all /organization/* paths (diffed vs July baseline a327690), role enums on User/ProjectUser/ProjectServiceAccount, API-key create/update bodies, spend-limit, workload-identity, data-retention, model/hosted-tool permission schemas. Headers and env vars confirmed from openai-python main src/openai/_client.py (v3.66.0). Best-practice prose not re-fetched (platform/help.openai.com 403); carried from 2026-07-12 web verification.
+fetched: 2026-12-21
+fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — all /organization/* paths (diffed vs July baseline a327690), role enums on User/ProjectUser/ProjectServiceAccount, API-key create/update bodies, spend-limit, workload-identity, data-retention, model/hosted-tool permission schemas. Headers and env vars confirmed from openai-python main src/openai/_client.py (v3.66.0). Best-practice prose not re-fetched (platform/help.openai.com 403); carried from 2026-07-12 web verification. · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: curl -sS https://raw.githubusercontent.com/openai/openai-python/main/src/openai/_client.py | grep -nE "OpenAI-Organization|OpenAI-Project|OPENAI_ORG_ID|OPENAI_PROJECT_ID|OPENAI_ADMIN_KEY|workload_identity"; curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -E '^  /organization' | sort -u
 ---
@@ -19,6 +19,11 @@ verify: curl -sS https://raw.githubusercontent.com/openai/openai-python/main/src
 # API Keys / Projects / Organizations
 
 > Provenance: Header names and SDK env vars are byte-for-byte from openai-python `_client.py` (v3.66.0, fetched 2026-12-08). Roles, key scopes, admin endpoints and their schemas are from the openai-openapi spec (@21ddab3) the same day. The best-practices section is still web-verified from 2026-07-12 (doc hosts 403 to automated fetch).
+
+> **Update 2026-12-21 (spec @84a02f9):** new admin endpoints:
+> - **API-key expiry policy:** `GET /organization/api_key_expiry_policy` and the project version. A null maximum means no expiry is required; projects can set a stricter limit.
+> - **Text watermarking:** `GET`/`POST /organization/text_watermarking` and the project version. Only for organizations enabled for it; others get 403 `text_watermarking_unavailable`.
+> - **Organization webhook endpoints:** `/organization/webhook_endpoints` (+ `rotate_secret`, `test`) and `/organization/webhook_event_types`. These are the org-level counterparts of the project-level `/webhook_endpoints`.
 
 ## What it is (Org > Project > Key hierarchy)
 - **Organization** — top-level account (`org-...`): billing, members, org-wide roles, and now org-level spend limit, data retention, service tiers and key-creation policy.

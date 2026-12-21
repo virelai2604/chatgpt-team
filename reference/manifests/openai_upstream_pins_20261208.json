@@ -156,5 +156,6 @@
       "verification": "clone"
     }
   ],
-  "verified_by_clone_at": "2026-12-08"
+  "verified_by_clone_at": "2026-12-08",
+  "superseded_by": "reference/manifests/openai_upstream_pins_20261221.json"
 }

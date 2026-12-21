@@ -8,8 +8,8 @@ source_urls:
   - https://github.com/openai/openai-openapi
   - https://github.com/openai/openai-cookbook
   - https://openai.com/index/new-embedding-models-and-api-updates/
-fetched: 2026-12-08
-fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — /embeddings operation, CreateEmbeddingRequest/Response, Embedding — and diffed against the July baseline (a327690). Checked the spec's x-openai-enum-deprecations list for embedding models (none). Web-searched for any 2026 embedding model (none found). Pricing NOT re-verified this pass (developers.openai.com pricing page is 403/blocked); figures below are carried from 2026-07-12.
+fetched: 2026-12-21
+fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — /embeddings operation, CreateEmbeddingRequest/Response, Embedding — and diffed against the July baseline (a327690). Checked the spec's x-openai-enum-deprecations list for embedding models (none). Web-searched for any 2026 embedding model (none found). Pricing NOT re-verified this pass (developers.openai.com pricing page is 403/blocked); figures below are carried from 2026-07-12. · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nA2 'CreateEmbeddingRequest'  # then re-check pricing on the OpenAI pricing page (perishable)
 ---
@@ -17,6 +17,8 @@ verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/
 # Embeddings
 
 > Provenance: Endpoint shape, params, limits and model enum below are from the openai-openapi spec (`openapi.yaml`, master @21ddab3) fetched 2026-12-08 — unchanged in substance since July. Default dimensions and pricing were web-verified on **2026-07-12** and not re-checked (pricing host blocked); treat prices as stale until confirmed.
+
+> **Update 2026-12-21 (spec @84a02f9):** `/embeddings` operation and fields unchanged. Description text now recommends `text-embedding-3-small` for general use, `text-embedding-3-large` for higher-quality retrieval, and re-embedding both corpus and queries when changing models. The alias `text-embedding-ada-002-v2` no longer appears in the spec.
 
 ## What it is
 Embeddings turn text into a dense floating-point vector that captures semantic meaning: inputs whose vectors are close (cosine / dot-product) are semantically similar. They power semantic search, RAG, clustering, classification, recommendations, deduplication, and anomaly detection. A single POST to `/v1/embeddings` returns one vector per input. Cost is charged on **input tokens only**.

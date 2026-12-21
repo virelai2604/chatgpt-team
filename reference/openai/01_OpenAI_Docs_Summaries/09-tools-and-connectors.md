@@ -13,8 +13,8 @@ source_urls:
   - https://help.openai.com/en/articles/11487775-connectors-in-chatgpt
   - https://github.com/openai/openai-openapi
   - https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml
-fetched: 2026-12-08
-fetch_method: Re-fetched openai-openapi master @21ddab3 (info.version 2.3.0, 129424 lines) and grepped the `Tool` oneOf, `MCPTool`, `ToolChoiceTypes`, `ImageGenTool`, `ProgrammaticToolCallingParam`, `CallableToolAllowedCaller` and `ProjectHostedToolPermissions` schemas directly; diffed paths against the 2026-07-14 baseline (a327690). Guide pages on developers.openai.com are still 403 to automated fetch, so their framing (programmatic tool calling, Secure MCP Tunnel, vaults, ChatGPT apps rename) comes from WebSearch snippets only.
+fetched: 2026-12-21
+fetch_method: Re-fetched openai-openapi master @21ddab3 (info.version 2.3.0, 129424 lines) and grepped the `Tool` oneOf, `MCPTool`, `ToolChoiceTypes`, `ImageGenTool`, `ProgrammaticToolCallingParam`, `CallableToolAllowedCaller` and `ProjectHostedToolPermissions` schemas directly; diffed paths against the 2026-07-14 baseline (a327690). Guide pages on developers.openai.com are still 403 to automated fetch, so their framing (programmatic tool calling, Secure MCP Tunnel, vaults, ChatGPT apps rename) comes from WebSearch snippets only. · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: web_verified
 verify: Re-run `curl -s https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nE "^    (Tool|MCPTool|ToolChoiceTypes):" -A40` and confirm the `Tool` oneOf members, the (now deprecated) connector_id enum and the `tunnel_id`/`allowed_callers` fields still match this file.
 ---
@@ -22,6 +22,12 @@ verify: Re-run `curl -s https://raw.githubusercontent.com/openai/openai-openapi/
 # Tools and Connectors
 
 > Provenance: tool `type` strings, connector IDs and MCP fields are quoted verbatim from the OpenAPI spec (openai-openapi `master` @21ddab3, fetched 2026-12-08). Human-facing framing comes from WebSearch snippets of developers.openai.com / help.openai.com (both 403 to automated fetch here). Spec doc links now point at `developers.openai.com/api/docs/guides/...`; the older `platform.openai.com/docs/guides/...` URLs are kept in `source_urls` for continuity.
+
+> **Update 2026-12-21 (spec @84a02f9):**
+> - `Tool` union gained `clock` and `video_read`, and lost `local_shell` (see `06-responses-api.md`).
+> - `image_generation`: Sunburst and Flare now accept custom `WIDTHxHEIGHT` sizes (e.g. `1536x864`) and `xhigh` / `max` quality. Transparent backgrounds need a supported model such as GPT Image 2.6 Sunburst or Flare.
+> - Image model shutdowns: `gpt-image-1` (2026-10-23, replacement now named as `gpt-image-2.6-sunburst` / `-flare`); `gpt-image-1.5` and `gpt-image-1-mini` (2026-12-01); `gpt-image-2` (2027-02-10). The relay's MCP `generate_image` defaults to `gpt-image-2.6-sunburst` (PR #81). A project without image-model access gets HTTP 403, seen live on 2026-12-09.
+> - `MCPTool` unchanged.
 
 ## What it is
 

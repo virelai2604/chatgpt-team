@@ -9,8 +9,8 @@ source_urls:
   - https://github.com/openai/openai-python
   - https://github.com/openai/openai-node
   - https://developers.openai.com/api/docs/deprecations
-fetched: 2026-12-08
-fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — top-level paths, servers, securitySchemes, ModelIdsShared/ModelIdsResponses enums, x-openai-enum-deprecations — and diffed against the July baseline (a327690). SDK versions read from openai-python main (_version.py, _client.py), PyPI and the npm registry. GPT-6 positioning/launch dates web-searched (developers.openai.com and openai.com are 403/blocked to automated fetch).
+fetched: 2026-12-21
+fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — top-level paths, servers, securitySchemes, ModelIdsShared/ModelIdsResponses enums, x-openai-enum-deprecations — and diffed against the July baseline (a327690). SDK versions read from openai-python main (_version.py, _client.py), PyPI and the npm registry. GPT-6 positioning/launch dates web-searched (developers.openai.com and openai.com are 403/blocked to automated fetch). · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -E '^  /' | sort -u
 ---
@@ -18,6 +18,14 @@ verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/
 # OpenAI Platform
 
 > Provenance: Endpoint families, model IDs and shutdown dates below are derived from the openai-openapi spec (`openapi.yaml`, master @21ddab3, `info.version: 2.3.0`, `servers[0].url: https://api.openai.com/v1`) fetched 2026-12-08 and diffed against the 2026-07-14 baseline. SDK versions from the SDK repos/registries the same day. GPT-6 launch framing is web-searched only (secondary sources) — platform/developers.openai.com return 403 to automated fetch.
+
+> **Update 2026-12-21 (openai-openapi @84a02f9, diffed against @21ddab3):**
+> - **Paths 261 → 272, none removed.** New: org-level webhook endpoints (`/organization/webhook_endpoints` with rotate_secret and test, `/organization/webhook_event_types`), text watermarking (org and project), API-key expiry policy (org and project), and Agents API outcome evaluations (`/agents/sessions/{id}/outcomes/{id}/evaluations`).
+> - **Newly marked deprecated:** all **self-serve fine-tuning** operations (`/fine_tuning/jobs*`, checkpoint permissions, `/fine_tuning/alpha/graders/*`), which shut down **2026-12-15**; existing fine-tuned models serve until their base model shuts down. Also `POST /completions` (base models shut down 2026-09-28) and every `/threads*` operation (Assistants, shut down 2026-08-26).
+> - **Shutdown messages now explicit:** the Videos API and all `sora-2*` models shut down **2026-09-24**. `gpt-image-1.5` and `gpt-image-1-mini` shut down 2026-12-01; `gpt-image-2` shuts down **2027-02-10**. `gpt-live-1` and `gpt-realtime-2` shut down 2027-06-01. `gpt-image-1`'s replacement is now named as `gpt-image-2.6-sunburst` or `-flare`.
+> - **New model IDs:** `gpt-6.3-astra` (+ `-healthcare`, `-law`), `gpt-6-luna-healthcare`, `gpt-6.1-terra-healthcare`, `gpt-live-1.2`. Removed from the spec: `gpt-5.3-codex`, `gpt-realtime-2025-08-25`.
+> - **SDKs:** Python `openai` **3.74.1** (2026-12-18); Node `openai` **7.80.0**.
+> - **Relay:** `scripts/audit_upstream_paths.py` reports **0 deprecation drift**. The relay serves none of the newly deprecated groups except `/v1/videos*`, which is already marked deprecated and withdrawn from Actions and MCP.
 
 ## What it is
 The OpenAI Platform (platform.openai.com / developers.openai.com) is the developer surface for OpenAI's models: a REST API served from a single base URL (`https://api.openai.com/v1`), plus official SDKs, dashboard, keys/projects, usage/billing, and reference docs. All model calls are HTTPS requests authenticated with a bearer API key. The **Responses API** remains the recommended primitive for new projects (unified, agentic, built-in tools); **Chat Completions** is still served. The spec's default example model is now **`gpt-6.2-astra`** (was a GPT-5.x id in July).

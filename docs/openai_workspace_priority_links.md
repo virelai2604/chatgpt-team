@@ -1,6 +1,6 @@
 # OpenAI Workspace Priority References
 
-Last verified: **2026-12-08**
+Last verified: **2026-12-21**
 
 ## Purpose
 
@@ -41,6 +41,8 @@ Checked against the refreshed summaries in `reference/openai/01_OpenAI_Docs_Summ
 ## Evals Migration
 
 The hosted OpenAI Evals API/dashboard shut down on 2026-11-30.
+The graders endpoints (`/fine_tuning/alpha/graders/*`) followed when self-serve
+fine-tuning shut down on 2026-12-15.
 Keep these links for migration/reference only.
 
 - https://developers.openai.com/api/docs/guides/evals

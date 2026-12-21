@@ -8,8 +8,8 @@ source_urls:
   - https://developers.openai.com/api/reference/resources/responses/methods/compact
   - https://github.com/openai/openai-openapi
   - https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml
-fetched: 2026-12-08
-fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — POST /responses/compact and its new ?beta=true twin (operationIds Compactconversation / beta_Compactconversation), CompactResponseMethodPublicBody, CompactResource, ContextManagementParam, CompactionBody, new CompactionTriggerItemParam, the responses-streaming group text — diffed against the July baseline (a327690). Relay behaviour read from app/routes/responses.py. Continuation pattern and ZDR note carried from 2026-08-20 web verification (guide host blocked).
+fetched: 2026-12-21
+fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — POST /responses/compact and its new ?beta=true twin (operationIds Compactconversation / beta_Compactconversation), CompactResponseMethodPublicBody, CompactResource, ContextManagementParam, CompactionBody, new CompactionTriggerItemParam, the responses-streaming group text — diffed against the July baseline (a327690). Relay behaviour read from app/routes/responses.py. Continuation pattern and ZDR note carried from 2026-08-20 web verification (guide host blocked). · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nE '/responses/compact|compaction_trigger|compact_threshold|CompactResponseMethodPublicBody:'
 ---
@@ -20,6 +20,8 @@ verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/
 > from the openai-openapi spec (@21ddab3, fetched 2026-12-08). The continuation
 > pattern and ZDR note are **web-verified as of 2026-08-20**, not re-checked —
 > the guide host 403s automated fetch.
+
+> **Update 2026-12-21 (spec @84a02f9):** `POST /responses/compact` now also accepts **`reasoning`** and **`tools`** (`CompactResponseMethodPublicBody`). The relay forwards the body unchanged (pass-through since 2026-12-08), so both work through `/v1/responses/compact` with no relay change.
 
 ## What it is
 

@@ -7,8 +7,8 @@ source_urls:
   - https://github.com/openai/openai-openapi
   - https://github.com/openai/openai-python
   - https://developers.openai.com/api/reference/resources/vector_stores
-fetched: 2026-12-08
-fetch_method: openai-openapi master @21ddab3 (info.version 2.3.0, ~4.4 MB) parsed with python-yaml on 2026-12-08; /vector_stores* paths and request/object schemas diffed against the 2026-07-14 baseline spec. SDK method names carried over from the July read of openai-python api.md and re-checked against this repo's examples/bifl/sync_vector_store.py; openai-python itself not re-read this pass (latest tag v3.66.0).
+fetched: 2026-12-21
+fetch_method: openai-openapi master @21ddab3 (info.version 2.3.0, ~4.4 MB) parsed with python-yaml on 2026-12-08; /vector_stores* paths and request/object schemas diffed against the 2026-07-14 baseline spec. SDK method names carried over from the July read of openai-python api.md and re-checked against this repo's examples/bifl/sync_vector_store.py; openai-python itself not re-read this pass (latest tag v3.66.0). · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: python3 -c "import yaml;d=yaml.safe_load(open('openapi.yaml'));print([p for p in d['paths'] if p.startswith('/vector_stores')])"  # expect the 10 path keys behind the 16 operations below; check VectorStoreFileBatchObject.object const
 ---
@@ -16,6 +16,8 @@ verify: python3 -c "import yaml;d=yaml.safe_load(open('openapi.yaml'));print([p 
 # Vector Stores
 
 > Provenance: Endpoint paths and request schemas below are from `openai/openai-openapi` `openapi.yaml` @`21ddab3` (fetched 2026-12-08). Diff vs July: **no path, operation or field added/removed**; one object-constant changed (file batch, see below); other edits are doc-link moves to `developers.openai.com` and `enum:[x]`→`const: x` / `nullable`→`type:[x,'null']` rewrites. Python SDK names cross-checked against this repo's `examples/bifl/sync_vector_store.py`.
+
+> **Update 2026-12-21:** re-diffed against spec @84a02f9. All 15 vector-store schemas and the `/vector_stores*` operations are **unchanged**.
 
 ## What it is
 Vector stores are server-managed containers of files that the `file_search` tool (and the Assistants / Responses APIs) query for retrieval-augmented generation. When files are attached, OpenAI chunks and embeds them server-side, so you upload prose (.md/.txt/.pdf) rather than pre-computed vectors. Objects are prefixed `vs_` (stores) and `vsfb_` (file batches).

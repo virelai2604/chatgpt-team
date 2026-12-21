@@ -10,8 +10,8 @@ source_urls:
   - https://developers.openai.com/api/docs/pricing
   - https://github.com/openai/openai-openapi
   - https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml
-fetched: 2026-12-08
-fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — prompt_cache_key, prompt_cache_retention (now deprecated), new prompt_cache_options / prompt_cache_breakpoint / PromptCacheDiagnostics / CacheWriteTokensDetails schemas, usage fields, cost token_type enum — and diffed against the July baseline (a327690). Read-discount, write-price multipliers and the GPT-6 caching launch web-searched (developers.openai.com is blocked; pricing-page figures came only via search snippets).
+fetched: 2026-12-21
+fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — prompt_cache_key, prompt_cache_retention (now deprecated), new prompt_cache_options / prompt_cache_breakpoint / PromptCacheDiagnostics / CacheWriteTokensDetails schemas, usage fields, cost token_type enum — and diffed against the July baseline (a327690). Read-discount, write-price multipliers and the GPT-6 caching launch web-searched (developers.openai.com is blocked; pricing-page figures came only via search snippets). · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nE 'prompt_cache_(key|retention|options|breakpoint)|cache_write_tokens|PromptCacheTTLEnum'
 ---
@@ -23,6 +23,8 @@ verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/
 > cache-**write** prices are **web-search only** (pricing page not fetchable;
 > figures seen in search snippets and secondary coverage) — reconcile against
 > the live pricing page before quoting.
+
+> **Update 2026-12-21:** re-diffed against spec @84a02f9. Prompt-caching schemas have **no semantic change**; enum values (`mode`, `type`) were only re-expressed as documented constants.
 
 ## What it is
 
