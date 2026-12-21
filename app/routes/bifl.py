@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
+from app.core.strict_json import unique_json_object
 
 # BIFL retriever bridge — read-only first milestone (health, search, fetch).
 # Write/destructive tools (ingest, rebuild, delete, purge) are intentionally
@@ -128,7 +129,7 @@ async def bifl_fetch(req: FetchRequest):
     if not 200 <= r.status_code < 300:
         return JSONResponse(status_code=502, content={"object": "bifl.fetch", "error": "upstream fetch failed"})
     try:
-        record = r.json()
+        record = r.json(object_pairs_hook=unique_json_object)
     except (ValueError, TypeError):
         return JSONResponse(status_code=502, content={"object": "bifl.fetch", "error": "invalid upstream JSON"})
     if (

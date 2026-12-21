@@ -48,6 +48,7 @@ from starlette.routing import Route
 from starlette.types import Receive, Scope, Send
 
 from app.core.config import settings
+from app.core.strict_json import unique_json_object
 
 MCP_PATH = "/mcp"
 IMAGE_MODEL = "gpt-image-2.6-sunburst"
@@ -194,7 +195,7 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
             if not 200 <= resp.status_code < 300:
                 raise ToolError("BIFL upstream content fetch failed")
             try:
-                body = resp.json()
+                body = resp.json(object_pairs_hook=unique_json_object)
             except ValueError as exc:
                 raise ToolError("BIFL upstream content returned non-JSON") from exc
             parts = body.get("data") if isinstance(body, dict) else None

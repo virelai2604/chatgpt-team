@@ -65,3 +65,14 @@ class BiflFetchGuardTest(unittest.IsolatedAsyncioTestCase):
             answer = await self.client.post("/v1/bifl/fetch", json={"file_id": "file-A"})
         self.assertEqual(answer.status_code, 502)
         self.assertNotIn("fixture-private", answer.text)
+
+    async def test_r182_duplicate_metadata_identity(self):
+        for body in (
+            '{"id":"file-B","id":"file-A","object":"file","filename":"fixture.txt"}',
+            '{"id":"file-A","object":"other","object":"file","filename":"fixture.txt"}',
+            '{"id":"file-A","object":"file","filename":"fixture-private","filename":"fixture.txt"}',
+        ):
+            with self.subTest(body=body):
+                answer, _ = await self.request(httpx.Response(200, content=body))
+                self.assertEqual(answer.status_code, 502)
+                self.assertNotIn("fixture-private", answer.text)

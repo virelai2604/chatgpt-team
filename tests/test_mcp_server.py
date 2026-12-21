@@ -435,3 +435,19 @@ def test_r128_mcp_fetch_content_guard(client, monkeypatch, httpx_mock, status, c
     else:
         assert result.get("isError") is True
         assert "fixture-private" not in result["content"][0]["text"]
+
+
+@pytest.mark.parametrize("body", [
+    '{"data":[],"data":[{"type":"text","text":"fixture-private"}]}',
+    '{"data":[{"type":"text","text":"private-one","text":"fixture-private"}]}',
+])
+def test_r182_duplicate_content(client, monkeypatch, httpx_mock, body):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", "vs-fixture")
+    httpx_mock.add_response(method="GET", url="https://api.openai.com/v1/files/file-A",
+                            json={"id": "file-A", "object": "file", "filename": "fixture.txt"})
+    httpx_mock.add_response(method="GET",
+                            url="https://api.openai.com/v1/vector_stores/vs-fixture/files/file-A/content",
+                            status_code=200, content=body.encode())
+    result = _call_tool(client, "fetch", {"id": "file-A"})
+    assert result.get("isError") is True
+    assert "fixture-private" not in result["content"][0]["text"]
