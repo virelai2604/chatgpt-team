@@ -163,7 +163,6 @@ async def system_info() -> JSONResponse:
         "default_model": settings.DEFAULT_MODEL,
         "openai_organization": settings.OPENAI_ORGANIZATION,
         "openai_project": settings.OPENAI_PROJECT,
-        "openai_assistants_beta": settings.OPENAI_ASSISTANTS_BETA,
         "relay_auth_enabled": settings.RELAY_AUTH_ENABLED,
         "relay_auth_key_set": bool(settings.RELAY_KEY),
     }

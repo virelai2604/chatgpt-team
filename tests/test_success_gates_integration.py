@@ -194,4 +194,3 @@ def test_gate_d_content_endpoints_wiring_negative_ids() -> None:
             assert isinstance(body, dict) and "error" in body and "message" in body["error"], body
 
     check(f"{base}/v1/containers/cont_invalid/files/file_invalid/content")
-    check(f"{base}/v1/videos/video_invalid/content")

@@ -27,8 +27,8 @@ def _build_manifest() -> Dict[str, Any]:
         "responses_actions": ["/v1/actions/responses/stream"],
         "responses_compact": ["/v1/responses/compact"],
         "embeddings": ["/v1/embeddings"],
-        # /v1/images/variations is served but not advertised: OpenAI marked it
-        # deprecated (spec @21ddab3, SDK images.create_variation) after July.
+        # /v1/images/variations is not served: OpenAI retired it on 2026-05-12 and
+        # it returns HTTP 410 (spec @84a02f9). Use /v1/images/edits instead.
         "images": ["/v1/images/generations", "/v1/images/edits"],
         "images_actions": ["/v1/actions/images/edits"],
         "files": ["/v1/files", "/v1/files/{file_id}", "/v1/files/{file_id}/content"],
@@ -38,11 +38,6 @@ def _build_manifest() -> Dict[str, Any]:
             "/v1/actions/uploads/{upload_id}/parts",
             "/v1/actions/uploads/{upload_id}/complete",
             "/v1/actions/uploads/{upload_id}/cancel",
-        ],
-        "videos_actions": [
-            "/v1/actions/videos",
-            "/v1/actions/videos/generations",
-            "/v1/actions/videos/{video_id}/remix",
         ],
         "uploads": [
             "/v1/uploads",
@@ -71,18 +66,15 @@ def _build_manifest() -> Dict[str, Any]:
             "images_actions",
             "files_actions",
             "uploads_actions",
-            # "videos_actions" is deliberately absent. openai/openai-python@721cb1cd
-            # stamps `deprecated: true` on the Sora video paths ahead of a September
-            # shutdown, so advertising them to ChatGPT points models at an API with
-            # an expiry date. The routes stay served for direct callers until then;
-            # they are simply no longer offered as Actions. Re-add this entry only
-            # if OpenAI reverses the deprecation.
             "proxy",
             # No realtime group exists any more. POST /v1/realtime/sessions returned 404
             # from OpenAI, their SDK dropped the endpoint, and the supported pattern is
             # browser->OpenAI over WebRTC with a /realtime/client_secrets token -- so the
             # whole surface was removed rather than re-pointed. See the commit that
             # deleted app/routes/realtime.py.
+            # No videos group either, for the same reason: the Videos API and Sora
+            # models shut down on 2026-09-24 (spec @84a02f9), so app/routes/videos.py
+            # was deleted rather than kept as a route that can only fail upstream.
         ],
     }
 

@@ -35,7 +35,7 @@ date and explicit "not proven" caveats — never a claim of current runtime heal
 Re-diffed `openai/openai-openapi` @84a02f9 against the 2026-12-08 baseline @21ddab3 (261 → 272 paths, none removed):
 
 - 14 of the 17 summaries in `reference/openai/01_OpenAI_Docs_Summaries/` carry a dated "Update 2026-12-21" block. The three not re-checked (01 projects, 04 skills, 12 apps-sdk) keep their 2026-12-08 date.
-- New [`reference/openai/api-surface-delta-20261208-to-20261221.md`](../reference/openai/api-surface-delta-20261208-to-20261221.md) and [`reference/manifests/openai_upstream_pins_20261221.json`](../reference/manifests/openai_upstream_pins_20261221.json); 8 of the 14 pinned repos moved.
+- New [`reference/openai/api-surface-delta-20261208-to-20261221.md`](../reference/openai/api-surface-delta-20261208-to-20261221.md). Upstream pins were refreshed in place in `reference/manifests/openai_upstream_pins_20261208.json` (#89), and the 9 repo snapshots under `reference/openai/` were refreshed from clones in the same PR.
 - Headline changes: GPT-6.3 Astra (2026-12-11); self-serve fine-tuning shut down 2026-12-15, graders included; Videos/Sora and several image models shut down. Relay impact: none. `scripts/audit_upstream_paths.py` shows 0 deprecation drift.
 
 ## OpenAI docs refresh checkpoint — 2026-12-08

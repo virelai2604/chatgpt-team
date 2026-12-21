@@ -96,8 +96,8 @@ def test_every_tool_declares_safety_annotations(client: TestClient) -> None:
         assert ann.get("destructiveHint") is False, tool["name"]
 
 
-def test_deprecated_endpoints_are_not_offered(client: TestClient) -> None:
-    """Image variations and Sora video are deprecated upstream; MCP must not advertise them."""
+def test_retired_endpoints_are_not_offered(client: TestClient) -> None:
+    """Image variations and Sora video are shut down upstream; MCP must not offer them."""
     names = " ".join(t["name"] for t in _rpc(client, "tools/list").json()["result"]["tools"])
     assert "variation" not in names
     assert "video" not in names
@@ -286,3 +286,122 @@ def test_b008_search_upstream_error(client, monkeypatch, httpx_mock):
     assert result.get("isError") is True
     assert "502" in result["content"][0]["text"]
     _b008_request_limit(httpx_mock, 20)
+
+
+def test_r116_model_inventory_live_mock(client, monkeypatch, httpx_mock):
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "dummy-tests-api-key")
+    monkeypatch.delenv("RELAY_MODELS_TEST_FIXTURE", raising=False)
+    httpx_mock.add_response(method="GET", url="https://api.openai.com/v1/models",
+                            json={"object": "list", "data": [{"id": "model-B"}, {"id": "model-A"}, {"id": "model-B"}]})
+    result = _call_tool(client, "list_models", {})
+    assert not result.get("isError"), result
+    assert _payload(result) == {"models": ["model-A", "model-B"], "count": 2}
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 500])
+def test_r116_model_inventory_error(client, monkeypatch, httpx_mock, status):
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "dummy-tests-api-key")
+    monkeypatch.delenv("RELAY_MODELS_TEST_FIXTURE", raising=False)
+    httpx_mock.add_response(method="GET", url="https://api.openai.com/v1/models", status_code=status,
+                            json={"error": {"message": "fixture upstream error"}})
+    result = _call_tool(client, "list_models", {})
+    assert result.get("isError") is True
+    assert str(status) in result["content"][0]["text"]
+
+
+def test_r116_missing_model_not_fabricated(client, monkeypatch, httpx_mock):
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "dummy-tests-api-key")
+    monkeypatch.delenv("RELAY_MODELS_TEST_FIXTURE", raising=False)
+    httpx_mock.add_response(method="GET", url="https://api.openai.com/v1/models/no-such-model",
+                            status_code=404, json={"error": {"message": "not found"}})
+    response = client.get("/v1/models/no-such-model", headers={"Authorization": f"Bearer {KEY}"})
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize("path", ["/v1/uploads", "/v1/uploads/upload-test/complete", "/v1/uploads/upload-test/cancel"])
+def test_r116_upload_header_removed(client, monkeypatch, httpx_mock, path):
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "dummy-tests-api-key")
+    monkeypatch.setenv("OPENAI_ASSISTANTS_BETA", "assistants=v2")
+    httpx_mock.add_response(method="POST", url="https://api.openai.com" + path, json={"object": "upload"})
+    response = client.post(path, json={}, headers={"Authorization": f"Bearer {KEY}", "OpenAI-Beta": "assistants=v2"})
+    assert response.status_code == 200
+    sent = httpx_mock.get_requests()[0]
+    assert "openai-beta" not in sent.headers
+    assert sent.headers["authorization"] == "Bearer dummy-tests-api-key"
+
+
+def test_r116_upload_multipart_preserved(client, monkeypatch, httpx_mock):
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "dummy-tests-api-key")
+    path = "/v1/uploads/upload-test/parts"
+    httpx_mock.add_response(method="POST", url="https://api.openai.com" + path, json={"object": "upload.part"})
+    response = client.post(path, files={"data": ("sample.txt", b"fixture-content", "text/plain")},
+                           headers={"Authorization": f"Bearer {KEY}", "OpenAI-Beta": "assistants=v2"})
+    assert response.status_code == 200
+    sent = httpx_mock.get_requests()[0]
+    assert "openai-beta" not in sent.headers
+    assert "boundary=" in sent.headers["content-type"]
+    assert b"fixture-content" in sent.content
+
+
+def test_r116_actions_upload_multipart_boundary(client, monkeypatch, httpx_mock):
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "dummy-tests-api-key")
+    httpx_mock.add_response(method="POST", url="https://api.openai.com/v1/uploads/up/parts",
+                            json={"object": "upload.part"})
+    response = client.post("/v1/actions/uploads/up/parts",
+                           json={"filename": "x.txt", "mime_type": "text/plain", "data_base64": "Zml4dHVyZS1jb250ZW50"},
+                           headers={"Authorization": f"Bearer {KEY}", "OpenAI-Beta": "assistants=v2"})
+    assert response.status_code == 200
+    sent = httpx_mock.get_requests()[0]
+    assert "boundary=" in sent.headers["content-type"]
+    assert b"fixture-content" in sent.content
+    assert "openai-beta" not in sent.headers
+
+
+def test_r117_system_info_no_retired_setting(client, monkeypatch):
+    monkeypatch.setenv("OPENAI_ASSISTANTS_BETA", "assistants=v2")
+    monkeypatch.setenv("OPENAI_REALTIME_BETA", "realtime=v1")
+    response = client.get("/actions/system/info", headers={"Authorization": f"Bearer {KEY}"})
+    assert response.status_code == 200
+    assert "openai_assistants_beta" not in response.json()
+    assert response.json()["default_model"] == settings.DEFAULT_MODEL
+
+
+def test_r117_no_realtime_proxy_registered(client):
+    schema = client.get("/openapi.json", headers={"Authorization": f"Bearer {KEY}"}).json()
+    assert not any(path.startswith("/v1/realtime") for path in schema["paths"])
+
+@pytest.mark.parametrize("row", [None, "malformed", 123, []])
+def test_r114_search_skips_malformed_rows(client, monkeypatch, httpx_mock, row):
+    _b008_mock_search(monkeypatch, httpx_mock, [row, {"file_id": "file-valid"}])
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert not result.get("isError"), result
+    assert [x["id"] for x in _payload(result)["results"]] == ["file-valid"]
+    _b008_request_limit(httpx_mock, 20)
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 500, 503])
+def test_r114_search_upstream_status(client, monkeypatch, httpx_mock, status):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", B008_STORE)
+    httpx_mock.add_response(method="POST", url=B008_URL, status_code=status,
+                            json={"error": {"message": "private fixture"}})
+    response = client.post("/v1/bifl/search", json={"query": "b008-probe"},
+                           headers={"Authorization": f"Bearer {KEY}"})
+    assert response.status_code == 502
+    assert "private fixture" not in response.text
+
+
+@pytest.mark.parametrize("body", [[], {"data": {}}, {"data": None}, {"unexpected": []}])
+def test_r114_search_invalid_shape(client, monkeypatch, httpx_mock, body):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", B008_STORE)
+    httpx_mock.add_response(method="POST", url=B008_URL, json=body)
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert result.get("isError") is True
+    assert "502" in result["content"][0]["text"]
+
+
+def test_r114_search_invalid_json(client, monkeypatch, httpx_mock):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", B008_STORE)
+    httpx_mock.add_response(method="POST", url=B008_URL, content=b"<html>bad</html>")
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert result.get("isError") is True
+    assert "502" in result["content"][0]["text"]

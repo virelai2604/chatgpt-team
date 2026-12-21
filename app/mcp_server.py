@@ -22,8 +22,8 @@ Design
   survives Render restarts and scale-out. None of the tools stream.
 * **Curated, not exhaustive.** Mirrors `actions_openapi_groups` in
   `app/api/tools_api.py`, minus file uploads (which need multipart bytes the
-  MCP tool-call shape does not carry) and minus the deprecated image-variation
-  and Sora video endpoints.
+  MCP tool-call shape does not carry). Image variations and Sora video are not
+  served at all: both were shut down upstream in 2026.
 
 `search` and `fetch` use the shape ChatGPT expects for knowledge sources:
 `search` returns `{"results": [{"id", "title", "url"}]}` and `fetch` returns
@@ -138,7 +138,15 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
     async def list_models() -> Dict[str, Any]:
         """List the model ids the relay's OpenAI key can use."""
         data = await _call("GET", "/v1/models")
-        ids = sorted(m.get("id") for m in data.get("data") or [] if m.get("id"))
+        rows = data.get("data")
+        if not isinstance(rows, list) or any(
+            not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"].strip()
+            for row in rows
+        ):
+            raise ToolError("Relay returned invalid model inventory")
+        ids = sorted({row["id"] for row in rows})
+        if data.get("source") == "test_fixture":
+            return {"models": ids, "count": len(ids), "source": "test_fixture"}
         return {"models": ids, "count": len(ids)}
 
     @mcp.tool(title="Search BIFL knowledge", annotations=_READ_ONLY)
@@ -147,7 +155,14 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
         data = await _call("POST", "/v1/bifl/search", {"query": query, "limit": 20})
         results = []
         seen = set()
-        for item in data.get("results") or []:
+        if not isinstance(data, dict):
+            data = {}
+        items = data.get("results")
+        if not isinstance(items, list):
+            items = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
             file_id = item.get("file_id")
             if not isinstance(file_id, str) or not file_id.strip() or file_id in seen:
                 continue

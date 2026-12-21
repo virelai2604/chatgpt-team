@@ -99,7 +99,7 @@ def test_openapi_includes_extended_route_families() -> None:
 
     # Images
     assert "/v1/images/generations" in paths, "Missing /v1/images/generations route"
-    assert "/v1/images/variations" in paths, "Missing /v1/images/variations route"
+    assert "/v1/images/variations" not in paths, "variations was retired upstream (HTTP 410)"
 
     # Vector stores
     assert "/v1/vector_stores" in paths, "Missing /v1/vector_stores route"
@@ -198,27 +198,6 @@ def test_images_generations_wiring_no_5xx() -> None:
 
 
 @pytest.mark.integration
-def test_images_variations_wiring_no_5xx() -> None:
-    """Images variations endpoint should never produce a relay 5xx due to wiring."""
-
-    _skip_if_no_real_key()
-
-    # Multipart/form-data: file + fields.
-    # Use an intentionally invalid model to avoid any billable work; wiring is the goal.
-    files = {"image": ("input.png", _PNG_1X1_BYTES, "image/png")}
-    data = {"model": "__invalid_model__", "n": "1", "size": "256x256"}
-
-    r = requests.post(
-        f"{RELAY_BASE_URL}/v1/images/variations",
-        headers=_auth_headers(),
-        files=files,
-        data=data,
-        timeout=DEFAULT_TIMEOUT_S,
-    )
-    assert r.status_code < 500, f"images variations returned {r.status_code}: {r.text[:400]}"
-
-
-@pytest.mark.integration
 def test_vector_stores_list_no_5xx() -> None:
     """Vector stores list should route and never 5xx due to relay wiring."""
 
@@ -274,22 +253,3 @@ def test_responses_create_with_tools_no_5xx() -> None:
         timeout=DEFAULT_TIMEOUT_S,
     )
     assert r.status_code < 500, f"responses tools returned {r.status_code}: {r.text[:400]}"
-
-
-@pytest.mark.integration
-def test_actions_videos_generations_invalid_model_no_5xx() -> None:
-    """Actions videos should validate and never 5xx for invalid payloads."""
-
-    payload = {
-        "prompt": "ping",
-        "model": "__invalid_model__",
-        "size": "720x1280",
-        "seconds": 4,
-    }
-    r = requests.post(
-        f"{RELAY_BASE_URL}/v1/actions/videos/generations",
-        headers=_auth_headers({"Content-Type": "application/json"}),
-        json=payload,
-        timeout=DEFAULT_TIMEOUT_S,
-    )
-    assert r.status_code < 500, f"actions videos returned {r.status_code}: {r.text[:400]}"

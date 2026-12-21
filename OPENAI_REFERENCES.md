@@ -20,7 +20,7 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 - Python: >=3.10. Repo pin: `>=3.0,<4.0`.
 
 **OpenAI Agents SDK, Python (`openai-agents`)**
-- Current stable release: **0.28.0**, published 2026-12-18. Python >=3.10; requires `openai>=3.0,<4`.
+- Current stable release: **0.28.0**, published 2026-12-18. Python >=3.10; requires `openai>=3.48,<4`.
 - `1.0.0-alpha.*` (now alpha.7) exists separately as GitHub tags. Do not move to it from stable without testing: v1 changes the import from `agents` to `openai_agents`.
 - Repo pin in `examples/agents`: `>=0.21,<0.22`.
 
@@ -31,6 +31,12 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 | `openai` (Node SDK) | v7.80.0 | — |
 | `@openai/agents` (JS) | v0.24.0 | — |
 | `mcp` (MCP Python SDK, used by `/mcp`) | 2.4.0 (2026-12-18) | `>=2.3,<3.0` |
+
+> Notes from the 2026-12-21 clone sweep (#89): `openai-node` 7.x requires **Node.js >= 22**
+> (`engines.node`). `openai-agents` 0.28.0 declares **`openai>=3.48.0,<4`**; the
+> `examples/agents` pin of `>=0.21,<0.22` is what keeps this repo's `openai>=3.0,<4.0`
+> consistent, so raise both together or neither. Also current: `openai-cli` v1.66.1,
+> `tiktoken` 0.14.0 (no `gpt-6` model mapping yet), Codex CLI `rust-v0.179.0`.
 
 ---
 
@@ -43,6 +49,21 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 | `openai/openai-cookbook` | **Examples & guides** (notebooks) | https://github.com/openai/openai-cookbook |
 | `openai/plugins` | Codex plugins (successor to `openai/skills`) | https://github.com/openai/plugins |
 | `openai/openai-openapi` | **OpenAPI spec** — what the relay's routes are audited against | https://github.com/openai/openai-openapi |
+
+In-repo snapshots of these (pointer-only, provenance-stamped, refreshed 2026-12-21
+from shallow clones):
+
+- `reference/openai/github-openai/openai-python.md`
+- `reference/openai/agents-sdk/openai-agents-sdk.md`
+- `reference/openai/node-sdk/openai-node.md`
+- `reference/openai/cookbook/openai-cookbook-selected.md`
+- `reference/openai/github-openai/openai-openapi.md` — the publication point for the
+  OpenAPI document, and the measured comparison against the copies inside
+  `openai-python` (272 vs 267 paths) and `openai-cli` (249)
+- `reference/openai/github-openai/codex.md`, `openai-cli.md`, `tiktoken.md`
+- `reference/openai/github-openai/evals.md` — **dormant upstream since 2026-04-14**
+- `reference/openai/github-openai/openai-quickstart-python.md` — **dormant upstream
+  since 2024-02-29**; Assistants-API-era examples, kept as a record, not a template
 
 ## 2. API Platform & Developer docs
 
@@ -213,7 +234,7 @@ the companion to the docs summaries, which are written from the docs pages:
 
 - `reference/openai/api-surface-delta-20260815-to-20261208.md` — +76 paths, 0 removed,
   7 new endpoint groups (`/agents` alone has 37 paths), and 8 newly deprecated paths,
-  one of which (`/v1/images/variations`) the relay serves.
+  one of which (`/v1/images/variations`) the relay served until it was removed in 2026-12.
 
 Reproduce with `scripts/audit_upstream_paths.py <path-to-openapi.transformed.yml>`.
 
@@ -229,9 +250,14 @@ Dated commit pins for referenced OpenAI upstream repositories (pointer-only; not
   batches into one file and refreshes every pin. 12 of the 14 repositories had moved in the
   ~4 months the earlier pins went unrefreshed; `openai/evals` and `openai/chatgpt-retrieval-plugin`
   were unchanged because upstream is dormant, not because verification failed.
-- `reference/manifests/openai_upstream_pins_20261221.json` **(current)** — 8 of 14 moved in 13
-  days (agents-python, cookbook, node, cli, codex, python, codex-action, plugins). Companion
-  API diff: `reference/openai/api-surface-delta-20261208-to-20261221.md`.
+  **Refreshed in place 2026-12-21** by the reference sweep: first pins added for
+  `openai/openai-openapi` and `openai/openai-quickstart-python` (16 repos now), and
+  8 pins re-verified by clone — `openai-cookbook`, `openai-agents-python`,
+  `openai-node`, `openai-cli`, `codex` and `openai-python` had all moved in 13 days;
+  `evals` and `tiktoken` had not. Per-repo `verified_at` says which pins that sweep
+  re-verified and which still date from 2026-12-08.
+  Companion API diff for 2026-12-08 → 2026-12-21:
+  `reference/openai/api-surface-delta-20261208-to-20261221.md`.
 
 ## OpenAI Skills & Plugins Resource Pack
 

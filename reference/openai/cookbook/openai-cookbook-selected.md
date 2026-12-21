@@ -1,83 +1,119 @@
 ---
 source_id: gh_openai_cookbook
-title: openai/openai-cookbook — curated live entries (Responses / embeddings / Agents SDK / MCP plugins / Promptfoo)
+title: openai/openai-cookbook — registry state and the entries still live
 category: cookbook_selected
 source_urls:
   - https://github.com/openai/openai-cookbook
-  - https://raw.githubusercontent.com/openai/openai-cookbook/main/registry.yaml
+fetched: 2026-12-21
 retrieved_at: 2026-12-21
-pinned_commit: e072c7cf5ba84d0a63ca509ecb797e194715c4e9
-fetch_method: sparse blobless clone (--depth 50 --filter=blob:none --sparse); registry.yaml parsed with python3 -I (archived flags, tags, paths); intro cells of the listed notebooks read via git show; existence of every listed path checked at HEAD
+fetch_method: shallow clone (--depth 1 --filter=blob:none), registry.yaml parsed and examples/ listed directly
 pull_status: fetched
-verify: notebooks pin model IDs and tool schemas that move. Re-pull the specific file before building against it and re-check `archived:` in registry.yaml
+source_url: https://github.com/openai/openai-cookbook
+pinned_commit: e072c7cf5ba84d0a63ca509ecb797e194715c4e9
+priority: P1
+verify: check `archived:` in registry.yaml before building on any notebook — a file existing under examples/ says nothing about whether it is still endorsed
 ---
 
-# openai/openai-cookbook — curated live entries
+# openai/openai-cookbook — registry state
 
-> Provenance: `fetched` 2026-12-21 at `e072c7c` (last commit 2026-12-17). 23 commits since
-> `dad23fd` (2026-12-07, used by the docs-summary refresh). The previous version of this
-> file (2026-07-16) had no commit pin. Paths only. Nothing is copied.
+> Provenance: `fetched` 2026-12-21 at `e072c7c`. Reference only — not vendored.
+> Upstream's last commit is **2026-12-17** — actively maintained.
+> Replaces a 2026-07-16 snapshot built by WebFetch of four individual notebooks.
 
-Official OpenAI examples (MIT), indexed by `registry.yaml` and published at
-`developers.openai.com/cookbook`. **Active.** The registry holds 329 entries, of which
-**204 are `archived: true`**. Archived files stay in the tree but are no longer listed or
-maintained, so always check the flag.
+## What it is
 
-## Change since the last pull: all four previously selected notebooks are archived
+Official OpenAI example code and guides, Python-first, navigable at
+`cookbook.openai.com`. MIT-licensed. Every example is indexed in **`registry.yaml`**
+(3954 lines) with `title`, `path`, `date`, `authors`, `tags`, and — the field that
+matters — `archived`.
 
-| Previously selected | Status at `e072c7c` |
-|---|---|
-| `examples/File_Search_Responses.ipynb` | archived |
-| `examples/responses_api/responses_example.ipynb` | archived |
-| `examples/agents_sdk/parallel_agents.ipynb` | archived |
-| `examples/evaluation/use-cases/responses-evaluation.ipynb` (Evals API) | archived |
+```
+registry.yaml   the index: 329 entries
+examples/       123 top-level entries + subtrees (agents_sdk/, agents_api/,
+                responses_api/, evaluation/, vector_databases/, audio/, codex/,
+                gpt-5/, multimodal/, partners/, chatgpt/, skills_in_api.ipynb)
+articles/       prose guides
+authors.yaml  images/  AGENTS.md  CONTRIBUTING.md
+```
 
-Also archived: `responses_api_tool_orchestration.ipynb`, `reasoning_items.ipynb`,
-`agents_sdk/evaluate_agents.ipynb`, `deep_research_api/introduction_to_deep_research_api_agents.ipynb`,
-and `evaluation/Building_resilient_prompts_using_an_evaluation_flywheel.md`.
-**No live entry covers file search or vector stores** with the Responses API. For BIFL's
-`file_search` pattern, use the openai-python SDK and the API reference, not the cookbook.
+## The headline fact: most of the cookbook is archived
 
-## Live entries worth knowing (all `archived` unset, all present at HEAD)
+**204 of 329 registry entries (62%) carry `archived`. Only 125 are live.** Archived
+entries keep their files under `examples/` — the file existing on disk is not evidence
+that it is current. `registry.yaml` is the only authority.
 
-**Responses API**
-- `articles/per_run_spending_controller_responses_api.md` (2026-08-17): per-run token and
-  cost budget around `responses.create`. This is the closest live match to the relay's
-  "budget per relay key" idea.
-- `examples/skills_in_api.ipynb` (2026-02-10): hosted skills with the shell tool (uses `gpt-6.3-astra`).
-- `examples/gpt-5/codex_prompting_guide.ipynb` (2026-02-25): Responses API with compaction.
+### Every notebook the previous snapshot was built on is now archived
 
-**Embeddings** (old but still live; models in them are dated)
-- `examples/Using_embeddings.ipynb`, `examples/Semantic_text_search_using_embeddings.ipynb`,
-  `examples/Embedding_long_inputs.ipynb` (chunking with tiktoken).
+The 2026-07-16 file curated four notebooks as "the four tracks this repo cares about."
+At `e072c7c`, all four are archived:
 
-**Agents SDK** (all use v0 `from agents import ...`, see `agents-sdk/openai-agents-sdk.md`)
-- `examples/agents_sdk/session_memory.ipynb`: sessions and short-term memory.
-- `examples/agents_sdk/building_reliable_agents_memory_compaction.ipynb` (2026-05-01): memory,
-  compaction and sandbox.
-- `examples/agents_sdk/agent_improvement_loop.ipynb` (2026-05-12): traces to Promptfoo evals to Codex.
+| Entry | Registry date | Status |
+|---|---|---|
+| `examples/File_Search_Responses.ipynb` | 2025-03-11 | **archived** |
+| `examples/responses_api/responses_example.ipynb` | 2025-03-11 | **archived** |
+| `examples/agents_sdk/parallel_agents.ipynb` | 2025-05-01 | **archived** |
+| `examples/evaluation/use-cases/responses-evaluation.ipynb` | 2025-05-13 | **archived** |
 
-**MCP / ChatGPT plugins**
-- `examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/notebooks/chatgpt_agents_sdk_aws_agentcore_cookbook.ipynb`
-  (2026-09-03): a ChatGPT plugin exposing **read-only** MCP tools and connecting a private tool
-  server through "OpenAI Secure MCP Tunnel", with a widget and evals. It is the nearest
-  architecture to the relay's `/mcp`.
-- `examples/partners/harness_aware_plugin_evals/harness_aware_plugin_evals.ipynb` (2026-09-23):
-  evaluating a plugin or MCP server at three levels of harness fidelity.
-- `examples/chatgpt/workspace_agents/workspace-agents-api-trigger.ipynb` (2026-06-18).
+That is the whole substance of the previous file. The *techniques* it distilled are not
+thereby wrong — hosted vector store + `file_search`, `previous_response_id` for
+server-side state, `asyncio.gather` fan-out and `.as_tool()`, logs-as-eval-dataset — but
+the code is not a current template, and the model IDs in it (`gpt-4o-mini`, `o3`,
+`gpt-4.1-mini`) are retired or retiring. Treat the old distillations as history. The
+deprecation banner that file carried for the Evals API was right and has since completed:
+the hosted Evals platform **shut down 2026-11-30**.
 
-**Evals to Promptfoo**
-- `examples/evaluation/moving-from-openai-evals-to-promptfoo.md` (2026-06-03): manual
-  recreation of evals in Promptfoo. The spec (@84a02f9) says the Evals API shut down 2026-11-30
-  and links this guide. Earlier notes here recommended "Datasets", based on web search only.
-  The spec does not mention it, so treat it as unverified.
+`OPENAI_REFERENCES.md` already dropped these as archived at the 2026-12-08 refresh; this
+file now agrees with it instead of contradicting it.
+
+## Live entries relevant to this relay (read from `registry.yaml` at this commit)
+
+**Agents SDK** — `examples/agents_sdk/`
+- `building_reliable_agents_memory_compaction.ipynb` (2026-05-01) — the closest live
+  analogue to anything `/v1/responses/compact` would need
+- `session_memory.ipynb` (2025-09-09) — short-term memory with Sessions
+- `agent_improvement_loop.ipynb` (2026-05-12) — traces + evals + Codex
+- `context_personalization.ipynb` (2026-01-05)
+- `security_scanners_with_agents_sdk.ipynb` (2026-08-05)
+- `migrate-from-claude-agent-sdk/README.md` (2026-05-07)
+- `deployment_manager/README.md` (2026-05-05)
+- `sandboxed-code-migration/`, `computer_use_with_daytona/`
+
+**Agents API (hosted — a different product from the SDK)** — `examples/agents_api/`
+- `apps/data_analyst/README.md`, `apps/slack_bot/`, `apps/sev_bot/` (all 2026-09-10)
+- `sandboxes/aws/README.md` (2026-09-29), `sandboxes/databricks/README.md` (2026-10-23)
+
+**Evals** — the `use-cases/` family is gone from the live set. What remains:
+- `examples/evaluation/moving-from-openai-evals-to-promptfoo.md` (2026-06-03) — the named
+  migration path now that the hosted Evals API is gone
+- `examples/partners/macro_evals_for_agentic_systems/` (2026-05-19),
+  `examples/multimodal/image_evals.ipynb`, `examples/Realtime_eval_guide.ipynb`,
+  `examples/audio/voice_agent_evaluation.md`
+
+**Embeddings / retrieval** — still live, and old: `examples/Using_embeddings.ipynb` and
+`Semantic_text_search_using_embeddings.ipynb` (both 2022-03-10),
+`Embedding_long_inputs.ipynb` (2023-01-18), and the large `examples/vector_databases/`
+tree (mostly 2023). Live, but dated — these predate the Responses API entirely.
+
+**Other live entries worth knowing**: `examples/skills_in_api.ipynb` (2026-02-10),
+`examples/agent_optimization/optimizing_agents_for_cost_and_quality.ipynb` (2026-09-14),
+`articles/per_run_spending_controller_responses_api.md` (2026-08-17),
+`examples/chatgpt/workspace_agents/workspace-agents-api-trigger.ipynb` (2026-06-18, see
+`workspace-agents/workspace-agent-trigger-runs.md`), and the `examples/codex/` set.
 
 ## Relevance to this repo (ChatGPT Team Relay / BIFL)
 
-- **Reference only.** Nothing here is a dependency.
-- The AgentCore plugin notebook and the harness-aware plugin evals are the only live entries
-  aimed at the relay's primary path (an MCP server packaged as a ChatGPT plugin). Read
-  them for tool annotations, auth and eval patterns. Whether "Secure MCP Tunnel" applies to a
-  publicly hosted server like `ai.lafiel.me/mcp` is **unverified**.
-- The file-search template used for BIFL is now archived. It still documents a valid
-  pattern, but it is no longer maintained.
+- There is **no live File Search notebook**. The hosted-vector-store pattern for
+  `bifl.search`/`fetch` now has to come from the docs guide
+  (`developers.openai.com/api/docs/guides/tools-file-search`, summarised under
+  `01_OpenAI_Docs_Summaries/07-file-search.md`), not from the cookbook.
+- There is **no live plain Responses API notebook** either; the archived one was the
+  introduction. The live Responses-adjacent material is the spending-controller article
+  and the Agents API apps.
+- For compaction, `building_reliable_agents_memory_compaction.ipynb` is the one to read.
+- For grading, go to the Promptfoo migration guide. Do not build against `client.evals.*`.
+
+## Verify before use
+
+Re-read `registry.yaml` for the `archived` flag, and re-pull the specific `.ipynb`, before
+implementing anything from it. Notebooks pin model IDs and tool schemas that move, and —
+as this refresh showed — an entry can be archived while the file stays exactly where it was.

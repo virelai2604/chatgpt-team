@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 
+import os
+
 import httpx
 import pytest
 
@@ -162,6 +164,8 @@ async def test_models_list_basic(async_client: httpx.AsyncClient) -> None:
     # There should be at least one model with an "id"
     assert body["data"], "models list should not be empty"
     assert any(isinstance(m, dict) and "id" in m for m in body["data"])
+    if os.getenv("RELAY_MODELS_TEST_FIXTURE") == "1":
+        assert body.get("source") == "test_fixture"
 
 
 @pytest.mark.asyncio
@@ -178,6 +182,8 @@ async def test_models_retrieve_default_model(async_client: httpx.AsyncClient) ->
     body = resp.json()
     assert body.get("object") == "model"
     assert body.get("id") == model_id
+    if os.getenv("RELAY_MODELS_TEST_FIXTURE") == "1":
+        assert body.get("source") == "test_fixture"
     # Optional extra checks if upstream includes them
     # e.g. "created", "owned_by", etc. - but we do not require them here
 
@@ -227,25 +233,47 @@ def _registered_paths() -> set[str]:
 @pytest.mark.asyncio
 async def test_actions_images_routes_registered() -> None:
     paths = _registered_paths()
-    assert "/v1/actions/images/variations" in paths
     assert "/v1/actions/images/edits" in paths
+    # Retired upstream on 2026-05-12 (HTTP 410); removed from the relay.
+    assert "/v1/actions/images/variations" not in paths
 
 
 @pytest.mark.asyncio
-async def test_actions_uploads_videos_routes_registered() -> None:
+async def test_actions_uploads_routes_registered() -> None:
     paths = _registered_paths()
     assert "/v1/actions/uploads" in paths
     assert "/v1/actions/uploads/{upload_id}/parts" in paths
     assert "/v1/actions/uploads/{upload_id}/complete" in paths
     assert "/v1/actions/uploads/{upload_id}/cancel" in paths
-    assert "/v1/actions/videos" in paths
+    # Videos API shut down on 2026-09-24; removed from the relay.
+    assert "/v1/actions/videos" not in paths
     assert "/v1/responses:stream" in paths
 
 
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_actions_images_endpoints_callable(async_client: httpx.AsyncClient) -> None:
-    for path in ("/v1/actions/images/variations", "/v1/actions/images/edits"):
+    for path in ("/v1/actions/images/edits",):
         resp = await async_client.post(path, json={})
         assert resp.status_code == 400
         assert "Missing image input" in resp.text
+
+@pytest.mark.parametrize(
+    ("flag", "mode", "environment", "key", "expected"),
+    [
+        ("1", "test", "test", "", True),
+        ("1", "test", "test", "dummy-tests-api-key", True),
+        ("0", "test", "test", "", False),
+        ("1", "production", "test", "", False),
+        ("1", "test", "production", "", False),
+        ("1", "test", "test", "nonfixture-key", False),
+    ],
+)
+def test_r118_models_fixture_isolated(monkeypatch, flag, mode, environment, key, expected):
+    from app.routes.models import _test_fixture_enabled
+
+    monkeypatch.setenv("RELAY_MODELS_TEST_FIXTURE", flag)
+    monkeypatch.setattr(settings, "APP_MODE", mode)
+    monkeypatch.setattr(settings, "ENVIRONMENT", environment)
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", key)
+    assert _test_fixture_enabled() is expected

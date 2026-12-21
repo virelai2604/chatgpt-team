@@ -1,65 +1,110 @@
 ---
 source_id: oa_agents_sdk
-title: openai/openai-agents-python — Agents SDK (Python), v0 stable + v1 alpha
+title: openai/openai-agents-python — the Agents SDK (Python)
 category: agents_sdk
+source_url: https://github.com/openai/openai-agents-python
+source_ref: https://openai.github.io/openai-agents-python/
 source_urls:
   - https://github.com/openai/openai-agents-python
-  - https://pypi.org/pypi/openai-agents/json
-source_ref: https://openai.github.io/openai-agents-python/
-priority: P0
+fetched: 2026-12-21
 retrieved_at: 2026-12-21
-pinned_commit: d89d342c9e3b16733e5767d33ada1012cb044fd6
-fetch_method: blobless clone of main (--depth 50 --filter=blob:none) plus tag v1.0.0-alpha.7 (cd4bbb4, 2026-12-14); README, CHANGELOG.md, pyproject.toml, MIGRATION.md (alpha tag) read locally; PyPI JSON. openai.github.io docs not fetched.
+fetch_method: shallow clone (--depth 1 --filter=blob:none), README + pyproject.toml + CHANGELOG + src/agents listing read directly
 pull_status: fetched
-verify: v1 is alpha and ships as GitHub release wheels, not PyPI. Re-check MIGRATION.md before any port
+pinned_commit: d89d342c9e3b16733e5767d33ada1012cb044fd6
+priority: P0
+verify: the dependency floor moves with the SDK — read `openai>=…` from pyproject.toml at a commit before pinning `openai` and `openai-agents` together
 ---
 
 # Agents SDK (Python)
 
-> Provenance: `fetched` 2026-12-21. `main` at `d89d342` (last commit 2026-12-21) is the
-> **v0 line**. The previous version of this file was reconstructed from 0.17.7 (2026-07-07),
-> with no commit pin. Reference only, not vendored.
+> Provenance: `fetched` 2026-12-21 at `d89d342`. Reference only — not vendored.
+> Upstream's last commit is **2026-12-21** — very actively maintained.
+> This replaces a 2026-07-07 file that was **reconstructed from web search plus local
+> introspection of an installed `openai-agents` 0.17.7**, because the docs site 403s
+> automated fetch. It is now read from the repository itself.
 
-## Two lines, one package name
+An agent plans, calls tools, can hand off to specialists, and keeps state within
+guardrails. Provider-agnostic: OpenAI Responses and Chat Completions, plus 100+ other
+LLMs.
 
-| | v0 (stable, `main`) | v1 (alpha, tag `v1.0.0-alpha.7`) |
-|---|---|---|
-| Version | **0.28.0** (PyPI, 2026-12-18) | `1.0.0a7` (2026-12-14) |
-| Install | `pip install openai-agents` | wheels from the GitHub release only. `pip install openai-agents` still gives v0 |
-| Import | `from agents import ...` | `from openai_agents import ...` (Codex loop) or `openai_agents.classic` (v0 loop) |
-| Loop | Python `Runner` | embedded **Codex** runtime (`openai-codex-cli-bin`), maturin/Rust build |
-| Deps | `openai>=3.48,<4`, `mcp>=1.30,<3`, `httpx2`, Python >=3.10 | `openai>=3.0,<4`, same MCP floor |
+## Version and dependency floor — read this before pinning
 
-**v1 breaking change** (MIGRATION.md): the distribution name stays `openai-agents`, but
-imports move from `agents` to `openai_agents`, with **no `agents` alias**. Mechanical port:
-`from agents import Agent, Runner` becomes `from openai_agents.classic import Agent, Runner`.
-Realtime moves to `openai_agents.realtime`, and `RealtimeRunner` is dropped. The Codex-loop API
-is different (`await Agent(model=...).run(prompt)` returning `result.output_text`, with tools
-via `openai_agents.codex.function_tool`). Classic receives only major-bug and security fixes
-during v1.x. Upstream advises keeping v0 locks and porting one workflow at a time in a
-separate venv.
+| Field | Value at `d89d342` |
+|---|---|
+| Package | `openai-agents` |
+| Version | **0.28.0** (released 2026-12-18); latest stable tags 0.26.x → 0.28.0 |
+| Python | **>= 3.10** |
+| **`openai` floor** | **`openai>=3.48.0,<4`** |
+| v1 line | `v1.0.0-alpha.7` tagged, separate from stable |
 
-## v0 primitives (unchanged API shape)
+The `openai` floor is the live fact. `OPENAI_REFERENCES.md` records it as `openai>=3.0,<4`
+— true of 0.26.2, no longer true at 0.28.0, which demands **3.48.0 or newer**. This repo
+pins `openai>=3.0,<4.0` and `examples/agents` pins `openai-agents>=0.21,<0.22`, so the
+two are consistent *today only because the agents pin is held back*. Raising the
+`openai-agents` pin past 0.28.0 requires raising the `openai` floor with it.
 
-`Agent`, `@function_tool`, hosted tools (`FileSearchTool`, `WebSearchTool`), `Runner.run` /
-`run_sync` / `run_streamed`, handoffs, guardrails, sessions, tracing, plus sandbox agents,
-realtime/voice, and MCP servers (Streamable HTTP).
+## Layout
 
-```python
-from agents import Agent, Runner
-print(Runner.run_sync(Agent(name="A", instructions="Be brief."), "Hi").final_output)
+```
+src/agents/      agent.py, run.py, tool.py, handoffs/, guardrail.py, memory/,
+                 models/, mcp/, realtime/, sandbox/, extensions/, testing/,
+                 lifecycle.py, run_state.py, retry.py, repl.py
+examples/        basic/, agent_patterns/, handoffs/, tools/, memory/, mcp/,
+                 hosted_mcp/, realtime/, live/, voice/, sandbox/, decisions/,
+                 a2a/, customer_service/, research_bot/, financial_research_agent/
+docs/            agents.md, tools.md, handoffs.md, guardrails.md, sessions/,
+                 human_in_the_loop.md, sandbox_agents.md, realtime/, ja/, ko/,
+                 llms.txt + llms-full.txt
+integration_tests/  tests/  mkdocs.yml  AGENTS.md  CLAUDE.md  PLANS.md
 ```
 
-0.22–0.28 changes (no entries marked breaking in CHANGELOG): MCP annotations exposed on
-converted tools, opt-in renewal of expired Streamable HTTP MCP sessions, per-agent approval
-for local MCP calls, a typed A2A client (0.28), and the Runloop sandbox provider removed.
+## Primitives
+
+| Primitive | Purpose |
+|---|---|
+| `Agent` | name, instructions, model, tools, handoffs, guardrails |
+| `@function_tool` | turn a Python function into a tool (auto JSON schema + Pydantic) |
+| `FileSearchTool` / `WebSearchTool` | hosted tools (RAG / web) |
+| `Runner.run` / `run_sync` / `run_streamed` | execute the agent loop |
+| `handoff` | router agent delegates to specialists |
+| guardrails | parallel input/output validation, fail-fast |
+| sessions | persist state across turns (`src/agents/memory/`, `docs/sessions/`) |
+
+Newer concepts the 2026-07 file predates, named in the current README: **sandbox agents**
+(preconfigured with a container for long-horizon work), **realtime agents**
+(`gpt-realtime-2.1`), **voice agents** (`[voice]` extra), **agents-as-tools**, **human in
+the loop**, and **tracing**. Optional extras: `voice`, `redis` (Redis-backed sessions).
+0.28.0 also added an optional typed **A2A** client.
+
+## Minimal
+
+```python
+from agents import Agent, Runner, function_tool
+
+@function_tool
+def multiply(a: float, b: float) -> float:
+    "Multiply two numbers."
+    return a * b
+
+agent = Agent(name="Assistant", instructions="Be helpful.", tools=[multiply])
+print(Runner.run_sync(agent, "6 times 7?").final_output)
+```
+
+## Streaming
+
+```python
+result = Runner.run_streamed(agent, "…")
+async for e in result.stream_events():
+    if e.type == "raw_response_event" and hasattr(e.data, "delta"):
+        print(e.data.delta, end="")
+```
+
+0.28.0 note: streamed runs now identify model and guardrail failures distinctly.
 
 ## In this repo
 
-- `examples/agents/` (`relay_agent.py`, `agent_pro.py`, `agent_server.py`) uses v0
-  `from agents import ...` and pins **`openai-agents>=0.21,<0.22`**, seven minors behind
-  0.28.0. The `openai>=3.0,<4` pin is still compatible, but 0.28 needs `openai>=3.48`.
-- The relay itself does not depend on this SDK. Stay on v0 (`agents`). Do not move the
-  examples to v1 until it leaves alpha and is published on PyPI.
-- The SDK's MCP client could exercise the relay's `/mcp` with a `RELAY_KEY` bearer token.
-  This has not been tried.
+`examples/agents/relay_agent.py` (minimal) and `agent_pro.py` (FileSearchTool +
+WebSearchTool + streaming) implement these. Handoffs and guardrails remain deferred.
+Install: `pip install openai-agents` — pinned here at `>=0.21,<0.22`, four minor versions
+behind HEAD. The v1 alpha line renames the import from `agents` to `openai_agents`; do not
+move to it from stable without testing.

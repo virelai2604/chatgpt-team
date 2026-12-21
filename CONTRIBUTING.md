@@ -54,7 +54,7 @@ Every endpoint in `/openapi.json` must fall into exactly one of:
      - multipart file uploads
      - resumable uploads
      - SSE streaming (`/v1/responses:stream`)
-     - video multipart endpoints
+     - image edit multipart endpoints
 
 4. **EXCLUDED**
    - Explicitly not supported or intentionally hidden.
@@ -150,11 +150,11 @@ Allowed categories:
 - WebSocket relay is supported for non-Actions clients via `/v1/realtime/ws`.
 - Any REST-to-WS bridge proposal requires a design review and a risk memo.
 
-### Video policy (v1.1)
+### Video policy
 
-- Keep the existing Actions wrappers for video multipart usage.
-- Add video polling/status wrappers only if Actions must manage async jobs.
-- Do not expose `/content` downloads.
+- Removed in 2026-12. The Videos API and Sora models shut down upstream on
+  2026-09-24, so `/v1/videos/*` and `/v1/actions/videos/*` are no longer served.
+  Do not re-add them; see AGENTS.md, "Removed, deliberately".
 
 ### Definition of done for any v1.1 change
 

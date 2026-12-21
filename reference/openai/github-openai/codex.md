@@ -4,48 +4,71 @@ title: openai/codex — Codex CLI coding agent
 category: github_reference
 source_urls:
   - https://github.com/openai/codex
-  - https://registry.npmjs.org/@openai/codex
+fetched: 2026-12-21
 retrieved_at: 2026-12-21
-pinned_commit: 37c4a209808a03963c1d4384cd1c64c4d2bac26f
-fetch_method: sparse blobless clone (--depth 50 --filter=blob:none --sparse; docs/ only), README + docs read locally; tags via git ls-remote; npm registry JSON
+fetch_method: shallow clone (--depth 1 --filter=blob:none), README + docs/ listing + layout read directly; release version from git ls-remote --tags (GitHub releases API is not reachable from this session)
 pull_status: fetched
-verify: moves daily. Check the release notes before pinning a version in any workflow
+source_url: https://github.com/openai/codex
+pinned_commit: 37c4a209808a03963c1d4384cd1c64c4d2bac26f
+priority: P2
+verify: moves many times a day; in-repo version strings are placeholders (0.0.0 / 0.0.0-dev) — read the rust-v* tags or the releases page, never Cargo.toml or package.json
 ---
 
 # openai/codex
 
-> Provenance: `fetched` 2026-12-21 at `37c4a20` (last commit 2026-12-21). Reference only, not vendored.
-> Previous pin `22bf16a` (2026-08-15, PR #38678). The exact commit count was **not determined**
-> because the history is too deep for a shallow fetch. PR/issue numbers have advanced to
-> #69839, which suggests thousands of commits.
+> Provenance: `fetched` 2026-12-21 at `37c4a20`. Reference only — not vendored.
+> Upstream's last commit is **2026-12-21** — the fastest-moving repo in this catalog.
+> Latest release tag `rust-v0.179.0` (pre-release line reaches `0.106.0-alpha.*` under a
+> separate tag scheme). `CHANGELOG.md` is a stub that points at the releases page.
 
-Codex CLI: OpenAI's coding agent that runs **locally**. Rust workspace (`codex-rs/`, Bazel
-build) with an npm wrapper. **Extremely active.**
+Codex CLI: a coding agent from OpenAI that runs **locally on your computer**.
+Predominantly Rust, with a thin npm wrapper (`@openai/codex`) and standalone installers.
+Apache-2.0.
 
-- Latest stable: **0.179.0** (npm `@openai/codex` `latest`, 2026-12-17; tag `rust-v0.179.0`).
-  Alpha channel: `0.180.0-alpha.16`.
-- Install has changed: the README now leads with standalone installers
-  (`curl -fsSL https://chatgpt.com/codex/install.sh | sh`, PowerShell equivalent) that download
-  from `releases.openai.com/codex` with a GitHub Releases fallback. `npm i -g @openai/codex`
-  and `brew install --cask codex` still work.
-- `codex app` launches the desktop app. Sign-in with ChatGPT is the recommended auth, and an API
-  key needs extra setup. Most docs now live on developers.openai.com/codex (not fetchable
-  here). The in-repo `docs/` is mostly link stubs.
-- New footprint: **openai-agents v1 alpha embeds Codex** (`openai-codex-cli-bin==0.173.0`)
-  as its agent loop. See `agents-sdk/openai-agents-sdk.md`.
+```
+codex-rs/        142 crates — core/, cli/, exec/, app-server*/, codex-mcp/,
+                 code-mode*/, sandbox-related, cloud-client/, chatgpt/, config/, …
+codex-cli/       npm wrapper (bin/codex.js)
+sdk/             python/, typescript/, python-runtime/ — the Codex SDK
+docs/            getting-started, config, authentication, sandbox, exec,
+                 execpolicy, skills, slash_commands, agents_md
+BUILD.bazel  MODULE.bazel  flake.nix  justfile  tools/  patches/  third_party/
+```
+
+Install (per the current README): `curl -fsSL https://chatgpt.com/codex/install.sh | sh`,
+the PowerShell equivalent on Windows, or `npm install -g @openai/codex`. Standalone
+installers fetch from `releases.openai.com/codex` and fall back to GitHub Releases
+(`CODEX_INSTALLER_USE_RELEASES_OPENAI_COM=false` forces the fallback). There is also
+`codex app` for a desktop experience, IDE extensions, and Codex Web at
+`chatgpt.com/codex` — three different products sharing the name.
+
+**Version strings in the tree are placeholders.** `codex-cli/package.json` says
+`0.0.0-dev` and the Rust crates say `0.0.0`; the real version is stamped at build time.
+Do not quote either as the released version.
 
 ## What it is not
 
-It is **not an API surface**, and nothing in it belongs in the relay. Worth stating plainly
+Still **not an API surface**, and nothing in it belongs in the relay. Worth restating
 because the name collides with the ChatGPT "Codex" product, with Codex Web, and with
-`codex-action`.
+`openai/codex-action` — and because it remains by far the largest repo in this catalog.
+
+## What changed since the 2026-08-15 snapshot
+
+That snapshot described the repo as "~46 MB of `.rs` plus a `package.json` wrapper." The
+shape has grown in two ways that matter to anyone reading this file for direction:
+
+- **`sdk/` now exists** — Python and TypeScript SDKs for driving Codex programmatically,
+  with their own examples, notebooks and release tooling. Previously the only programmatic
+  hook was `codex exec`.
+- **`codex-rs/codex-mcp` and the `app-server*` crates** are first-class. Codex speaks MCP
+  and runs a local app server; `docs/skills.md` and `docs/slash_commands.md` document the
+  extension surfaces.
+
+The build is Bazel-based (`MODULE.bazel`, `BUILD.bazel`, `rbe.bzl`) with a Nix flake.
 
 ## Relevance to this relay
 
-Indirect: a tool used *on* this repo, not *by* it.
-
-- `codex exec`, wrapped by `openai/codex-action` for CI. See `codex-action.md`.
-- Codex is an MCP client (`codex-rs/codex-mcp/`). In principle it could connect to the
-  relay's `/mcp` with a `RELAY_KEY` bearer token. The config keys and whether Codex
-  completes the relay's OAuth flow are **unverified**: the config reference is on
-  developers.openai.com, which blocks automated fetch.
+Indirect, as before: a tool that might be used *on* this repo, not by it. The concrete
+hook is still `codex exec`, which `openai/codex-action` wraps for CI — see
+`codex-action.md`. The new `sdk/` directory is the thing to look at if that hook ever
+needs to be driven from Python rather than a shell step; it has not been evaluated here.
