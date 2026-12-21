@@ -1,22 +1,40 @@
 ---
 source_id: gh_openai_node
-title: openai/openai-node (official JS/TS SDK) — README + changelog metadata
+title: openai/openai-node (official JS/TS SDK) — package + runtime metadata
 category: node_sdk_metadata
 source_urls:
   - https://github.com/openai/openai-node
-  - https://raw.githubusercontent.com/openai/openai-node/master/README.md
-  - https://raw.githubusercontent.com/openai/openai-node/master/CHANGELOG.md
-retrieved_at: 2026-07-16
-fetch_method: WebFetch of README.md + CHANGELOG.md on raw.githubusercontent.com (GitHub is fetchable)
+fetched: 2026-12-21
+retrieved_at: 2026-12-21
+fetch_method: shallow clone (--depth 1 --filter=blob:none), package.json + CHANGELOG.md + layout read directly
 pull_status: fetched
-verify: version moves fast — check npm (openai) / CHANGELOG for the current release before pinning
+source_url: https://github.com/openai/openai-node
+pinned_commit: 9fbad3a85d5f6ed5c36a32d5e698636bf4bb9198
+priority: P1
+verify: version moves several times a week — read package.json or CHANGELOG.md at a commit, not this table, before pinning
 ---
 
 # openai/openai-node — SDK metadata
 
-> Provenance: `fetched` (2026-07-16) from the repo `README.md` + `CHANGELOG.md`
-> (GitHub raw is fetchable). **Metadata only** — package/runtime/version facts, not an
-> API walkthrough. The Node **Agents** SDK is a separate repo (`agents-sdk/openai-agents-js.md`).
+> Provenance: `fetched` 2026-12-21 at `9fbad3a`. Reference only — not vendored.
+> Upstream's last commit is **2026-12-20** — actively maintained.
+> **Metadata only** — package/runtime/version facts, not an API walkthrough. The Node
+> **Agents** SDK is a separate repo (`agents-sdk/openai-agents-js.md`).
+
+## Three corrections to the 2026-07-16 snapshot
+
+The previous file is wrong on all three of its headline facts. Stated plainly because it
+was the only Node source in this catalog:
+
+| Claim in the old file | Verified at `9fbad3a` |
+|---|---|
+| Latest version **6.47.0** (2026-07-14) | **7.80.0** (released 2026-12-19) — a major version later |
+| **Node.js 20 LTS+** minimum | `engines.node` is **`>=22.0.0`** |
+| Sources read from the **`master`** branch | the default branch is **`main`**; `master` no longer serves these files |
+
+The old file also left `baseURL` as "confirm exact option name/casing" — it is
+`baseURL`, documented in the current README, and `NODE_VERSION_POLICY.md` now records
+the support policy that governs the floor above.
 
 ## Package
 
@@ -25,51 +43,48 @@ verify: version moves fast — check npm (openai) / CHANGELOG for the current re
 | **Package** | `openai` (npm) |
 | **Install** | `npm install openai` |
 | **Language** | TypeScript / JavaScript |
-| **Latest version** | **6.47.0** (2026-07-14) — *verify before pinning; moves fast* |
+| **Version at this commit** | **7.80.0** (2026-12-19); latest tags v7.78.0 → v7.80.0 |
+| **Node floor** | **>= 22.0.0** (`engines.node`) |
+| **License** | Apache-2.0 |
+| **Package manager** | pnpm 11.5.1 (`pnpm-workspace.yaml`); lint/format via oxlint + oxfmt |
 
-## Runtime support
+```
+src/        client.ts, resources/, realtime/, live/, beta/, providers/,
+            auth/, helpers/, azure.ts, bedrock.ts, streaming.ts
+api.md      generated API index
+api_reference/  its own copy of the OpenAPI document
+docs/  examples/  tests/  ecosystem-tests/  tasks/  scripts/
+MIGRATION.md  NODE_VERSION_POLICY.md  AGENTS.md  release-please-config.json
+```
 
-- **Node.js 20 LTS+** (minimum).
-- Also: **Deno** 1.28+, **Bun** 1.0+, **Cloudflare Workers**, **Vercel Edge**, **Nitro** 2.6+,
-  Jest 28+ (node env), and **browsers** (only with `dangerouslyAllowBrowser: true`).
-
-## Client instantiation (metadata)
+## Client instantiation
 
 ```ts
 import OpenAI from 'openai';
-const client = new OpenAI({ apiKey: process.env['OPENAI_API_KEY'] });
+const client = new OpenAI({
+  apiKey: process.env['OPENAI_API_KEY'],
+  baseURL: 'https://ai.lafiel.me/v1',   // the relay hook
+});
 ```
 
-- **Custom base URL:** the client accepts a **`baseURL`** option — this is the hook for
-  routing SDK calls through the relay (`https://ai.lafiel.me/v1`). Confirm exact option
-  name/casing against the current README before wiring.
-- **Alt auth:** supports workload-identity auth via cloud identity providers
-  (Kubernetes / Azure / GCP) as an alternative to a static API key.
+`src/auth/` and `src/providers/` carry the alternatives to a static key — cloud
+workload-identity auth, plus `azure.ts` and `bedrock.ts` for those gateways.
 
-## Primary API surfaces
+## Recent changelog (read at this commit)
 
-- **Responses API** — `client.responses.create()`
-- **Chat Completions** — `client.chat.completions.create()`
+| Version | Date | Summary |
+|---|---|---|
+| **7.80.0** | 2026-12-19 | tool changes in Responses configuration updates; request timeouts enforced while reading HTTP error bodies; interrupted SSE reads distinguished from caller stops; lower CPU per server-sent event |
+| 7.79.0 | 2026-12-18 | Live speech eagerness, audio delegation, WebRTC video |
+| 7.78.0 | 2026-12-18 | audio in Responses tool results; saved agent environments in sessions |
 
-## Recent changelog (top 5, one-liners)
-
-| Version | Summary |
-|---|---|
-| **6.47.0** (2026-07-14) | async event iterators; streaming file upload; `ResponseStream` improvements |
-| 6.46.0 | GPT-5.6-sol model updates; array-delta fixes for assistants |
-| 6.45.0 | `afterCompletion` hook in `runTools`; realtime sideband connections; response helpers |
-| 6.44.0 | OpenAPI spec updates |
-| 6.43.0 | repo converted to pnpm; TypeScript config fixes |
+The release cadence is roughly daily-to-weekly and driven by `release-please`.
 
 ## Relevance to this repo (ChatGPT Team Relay / BIFL)
 
-- This is the **base OpenAI SDK** a Node relay client would use; the **`baseURL`** option
-  is what points it at `ai.lafiel.me/v1` (vs the Agents SDK, which is the higher-level
-  agent-orchestration layer).
-- Node 20+ is the floor — align any relay-side Node service accordingly.
-
-## Verify / TODO
-
-- Re-check the **latest version** on npm / `CHANGELOG.md` before pinning (6.47.0 as of pull).
-- Confirm the exact **`baseURL`** option name/casing from the live README when wiring the
-  relay route.
+- Still the **base OpenAI SDK** a Node relay client would use; `baseURL` is what points it
+  at `ai.lafiel.me/v1`, as against the Agents SDK's higher-level orchestration layer.
+- **The Node floor moved from 20 to 22.** Any relay-side Node service or CI image still
+  targeting Node 20 cannot install current `openai`. That is the one fact in this file
+  with a consequence.
+- `MIGRATION.md` is the path for anything still on the v6 line.
