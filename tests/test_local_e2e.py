@@ -233,25 +233,27 @@ def _registered_paths() -> set[str]:
 @pytest.mark.asyncio
 async def test_actions_images_routes_registered() -> None:
     paths = _registered_paths()
-    assert "/v1/actions/images/variations" in paths
     assert "/v1/actions/images/edits" in paths
+    # Retired upstream on 2026-05-12 (HTTP 410); removed from the relay.
+    assert "/v1/actions/images/variations" not in paths
 
 
 @pytest.mark.asyncio
-async def test_actions_uploads_videos_routes_registered() -> None:
+async def test_actions_uploads_routes_registered() -> None:
     paths = _registered_paths()
     assert "/v1/actions/uploads" in paths
     assert "/v1/actions/uploads/{upload_id}/parts" in paths
     assert "/v1/actions/uploads/{upload_id}/complete" in paths
     assert "/v1/actions/uploads/{upload_id}/cancel" in paths
-    assert "/v1/actions/videos" in paths
+    # Videos API shut down on 2026-09-24; removed from the relay.
+    assert "/v1/actions/videos" not in paths
     assert "/v1/responses:stream" in paths
 
 
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_actions_images_endpoints_callable(async_client: httpx.AsyncClient) -> None:
-    for path in ("/v1/actions/images/variations", "/v1/actions/images/edits"):
+    for path in ("/v1/actions/images/edits",):
         resp = await async_client.post(path, json={})
         assert resp.status_code == 400
         assert "Missing image input" in resp.text

@@ -210,7 +210,7 @@ the companion to the docs summaries, which are written from the docs pages:
 
 - `reference/openai/api-surface-delta-20260815-to-20261208.md` — +76 paths, 0 removed,
   7 new endpoint groups (`/agents` alone has 37 paths), and 8 newly deprecated paths,
-  one of which (`/v1/images/variations`) the relay serves.
+  one of which (`/v1/images/variations`) the relay served until it was removed in 2026-12.
 
 Reproduce with `scripts/audit_upstream_paths.py <path-to-openapi.transformed.yml>`.
 

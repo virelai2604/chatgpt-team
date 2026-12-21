@@ -96,8 +96,8 @@ def test_every_tool_declares_safety_annotations(client: TestClient) -> None:
         assert ann.get("destructiveHint") is False, tool["name"]
 
 
-def test_deprecated_endpoints_are_not_offered(client: TestClient) -> None:
-    """Image variations and Sora video are deprecated upstream; MCP must not advertise them."""
+def test_retired_endpoints_are_not_offered(client: TestClient) -> None:
+    """Image variations and Sora video are shut down upstream; MCP must not offer them."""
     names = " ".join(t["name"] for t in _rpc(client, "tools/list").json()["result"]["tools"])
     assert "variation" not in names
     assert "video" not in names

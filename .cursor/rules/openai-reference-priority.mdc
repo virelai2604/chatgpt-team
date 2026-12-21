@@ -30,16 +30,17 @@ Two traps when comparing it to this relay's routes:
   says `/models`, not `/v1/models`. Comparing raw strings reports 100% drift and means
   nothing. Strip the prefix first, and include a control path you know exists.
 - **The spec outlives the service.** `/realtime/sessions` is still declared but returns
-  404 from the live API, and the SDK dropped it. Presence in the YAML is not proof an
-  endpoint works.
+  404 from the live API, and the SDK dropped it. `/videos*` is still declared although
+  the Videos API shut down on 2026-09-24. Presence in the YAML is not proof an
+  endpoint works; read the operation and model descriptions for shutdown notices.
 
 ## Never re-add
 
 - **Realtime** (`/v1/realtime/*`, WS proxy) — 404s upstream; the supported pattern is a
   `client_secrets` mint plus a *browser* WebRTC connection, not a server proxy hop.
-- **Sora video routes as Actions or MCP tools** — deprecated upstream; still served for
-  direct callers, deliberately withdrawn from `actions_openapi_groups` and `/mcp`.
-- **Image variations as Actions or MCP tools** — deprecated upstream after July 2026;
-  same treatment.
+- **Sora video** (`/v1/videos/*`, `/v1/actions/videos/*`) — the Videos API and Sora
+  models shut down on 2026-09-24 (spec @84a02f9). Deleted, not just unadvertised.
+- **Image variations** (`/v1/images/variations`, `/v1/actions/images/variations`) —
+  retired 2026-05-12, returns HTTP 410. Deleted; use `/v1/images/edits`.
 
-Check `AGENTS.md` for why before reviving either.
+Check `AGENTS.md` for why before reviving any of them.

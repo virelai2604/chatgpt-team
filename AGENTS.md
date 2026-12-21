@@ -49,7 +49,7 @@ Current endpoint surface (as of 2026-12-08; audited against `openai/openai-opena
 - OpenAI SDK parity: `/v1/chat/completions`, `/v1/embeddings`, `/v1/responses` (including
   `/v1/responses/compact`, a pass-through to upstream compact), `/v1/models`, `/v1/images/*`,
   `/v1/files`, `/v1/uploads`, `/v1/batches`, `/v1/vector_stores`, `/v1/conversations`,
-  `/v1/containers`, `/v1/videos`. Every forwarded path exists in the spec. Relay-only
+  `/v1/containers`. Every forwarded path exists in the spec. Relay-only
   wrappers live under `/v1/actions/*`.
 - BIFL retriever (read-only): `/v1/bifl/health`, `/v1/bifl/search`, `/v1/bifl/fetch` (search needs `BIFL_VECTOR_STORE_ID`).
 - MCP server at `/mcp` (`app/mcp_server.py`, Streamable HTTP, stateless, `mcp` 2.x):
@@ -71,13 +71,16 @@ Removed, deliberately — do not re-add without checking why they went:
   connecting to OpenAI directly over WebRTC using a token minted from
   `/v1/realtime/client_secrets` — not a server-side proxy hop. Removing it also freed the
   `websockets` dependency, which existed only for that route.
-- **Sora video routes as Actions or MCP tools.** Still served for direct callers, but
-  withdrawn from `actions_openapi_groups` and not exposed over `/mcp`. Upstream marks
-  every `/videos*` path `deprecated: true`. The September 2026 shutdown date has passed,
-  yet the paths are still in the spec @21ddab3, so treat them as unreliable.
-- **Image variations as Actions or MCP tools.** `/v1/images/variations` is still served,
-  but it was withdrawn from the Actions groups on 2026-12-08. Upstream deprecated it after
-  July 2026 (spec and SDK `images.create_variation`).
+- **Sora video** (`/v1/videos/*`, `/v1/actions/videos/*`, the `videos_actions` manifest
+  group and the `/v1/proxy` video allowlist entries). `openai/openai-openapi` @84a02f9
+  (2026-12-21) stamps every `sora-2*` model with "The Videos API and Sora models shut
+  down on September 24, 2026." The paths are still declared in the spec, but every call
+  fails upstream, so `app/routes/videos.py` was deleted rather than kept as a deprecated
+  pass-through. There is no replacement endpoint.
+- **Image variations** (`/v1/images/variations`, `/v1/actions/images/variations`). Retired
+  upstream on 2026-05-12, not "deprecated after July 2026" as this file used to say: the
+  spec @84a02f9 says "Image variations retired on May 12, 2026. Requests return HTTP 410."
+  Use `/v1/images/edits` with `gpt-image-2.6-flare` instead; generations and edits stay.
 
 Assumptions:
 - This repository is a private glue layer between ChatGPT and OpenAI APIs on behalf of the owner.
