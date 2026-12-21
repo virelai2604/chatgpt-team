@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import json
 from typing import Any, Dict, cast
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 
 from app.api.action_schemas import RESPONSES_STREAM_BODY
 from app.api.forward_openai import forward_openai_method_path
@@ -16,7 +17,10 @@ async def responses_stream(request: Request) -> Response:
     """
     Map POST /v1/responses:stream -> upstream POST /v1/responses with stream enabled.
     """
-    body: Any = await request.json()
+    try:
+        body: Any = await request.json()
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise HTTPException(status_code=400, detail="Invalid JSON body") from exc
     if not isinstance(body, dict):
         body = {"input": body}
 
@@ -43,7 +47,10 @@ async def actions_responses_stream(request: Request) -> Response:
 
     Accepts JSON input and forwards to /v1/responses with stream enabled.
     """
-    body: Any = await request.json()
+    try:
+        body: Any = await request.json()
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise HTTPException(status_code=400, detail="Invalid JSON body") from exc
     if not isinstance(body, dict):
         body = {"input": body}
 
