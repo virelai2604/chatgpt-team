@@ -191,11 +191,21 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
         if vs:
             async with _client() as client:
                 resp = await client.get(f"/v1/vector_stores/{vs}/files/{id}/content")
-            if resp.status_code < 400:
+            if not 200 <= resp.status_code < 300:
+                raise ToolError("BIFL upstream content fetch failed")
+            try:
                 body = resp.json()
-                text = "\n".join(
-                    part.get("text", "") for part in body.get("data") or [] if part.get("type") == "text"
-                )
+            except ValueError as exc:
+                raise ToolError("BIFL upstream content returned non-JSON") from exc
+            parts = body.get("data") if isinstance(body, dict) else None
+            if not isinstance(parts, list) or any(
+                not isinstance(part, dict)
+                or part.get("type") != "text"
+                or not isinstance(part.get("text"), str)
+                for part in parts
+            ):
+                raise ToolError("BIFL upstream content returned invalid result shape")
+            text = "\n".join(part["text"] for part in parts)
         return {
             "id": id,
             "title": record.get("filename") or id,
