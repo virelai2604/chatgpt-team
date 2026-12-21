@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
+from app.core.strict_json import unique_json_object
 
 # BIFL retriever bridge — read-only first milestone (health, search, fetch).
 # Write/destructive tools (ingest, rebuild, delete, purge) are intentionally
@@ -110,7 +111,7 @@ async def bifl_search(req: SearchRequest):
 
 
 class FetchRequest(BaseModel):
-    file_id: str = Field(..., description="OpenAI file id (or BIFL record id) to fetch.")
+    file_id: str = Field(..., pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$", description="OpenAI file id to fetch.")
 
 
 @router.post("/fetch")
@@ -125,8 +126,17 @@ async def bifl_fetch(req: FetchRequest):
             status_code=502,
             content={"object": "bifl.fetch", "error": f"upstream error: {type(exc).__name__}"},
         )
+    if not 200 <= r.status_code < 300:
+        return JSONResponse(status_code=502, content={"object": "bifl.fetch", "error": "upstream fetch failed"})
     try:
-        record = r.json()
-    except Exception:
-        record = {"raw": r.text}
+        record = r.json(object_pairs_hook=unique_json_object)
+    except (ValueError, TypeError):
+        return JSONResponse(status_code=502, content={"object": "bifl.fetch", "error": "invalid upstream JSON"})
+    if (
+        not isinstance(record, dict)
+        or record.get("id") != req.file_id
+        or record.get("object") != "file"
+        or not isinstance(record.get("filename"), str)
+    ):
+        return JSONResponse(status_code=502, content={"object": "bifl.fetch", "error": "invalid upstream file record"})
     return {"object": "bifl.fetch", "file_id": req.file_id, "record": record}
