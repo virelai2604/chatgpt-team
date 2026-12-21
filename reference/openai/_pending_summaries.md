@@ -30,13 +30,53 @@ verify: open each source_url in a browser and split into full snapshots when nee
 
 ## Repos (P1–P2) — reference, do not vendor
 
-Most of this list has been promoted to its own `fetched` file. Remaining:
+Most of this list has been promoted to its own `fetched` file. Nothing is
+outstanding — the last remaining item, `openai/openai-openapi`, was resolved on
+2026-12-21:
 
-- **openai/openai-openapi** — the API's OpenAPI source; reference for modeling
-  the relay's own schema. `https://github.com/openai/openai-openapi`
-  (Note: `api_reference/openapi.transformed.yml` inside `openai/openai-python`
-  already carries the same content and is what `app/api/action_schemas.py` was
-  derived from — check whether a separate pull is still worth it.)
+> **RESOLVED 2026-12-21 — promoted to `github-openai/openai-openapi.md`**
+> (`fetched`, pinned at `84a02f9`), and the open question is answered with
+> measurement rather than assumption.
+>
+> The question was whether a separate pull is worth it, given that
+> `api_reference/openapi.transformed.yml` inside `openai/openai-python`
+> "already carries the same content". **It does not.** Both documents were
+> parsed at their own HEAD on 2026-12-21:
+>
+> - `openai-openapi/openapi.yaml` @`84a02f9`: **272 paths**, 89 under
+>   `/organization`, 34 webhooks, 2675 schemas.
+> - `openai-python/api_reference/openapi.transformed.yml` @`f8be693`:
+>   **267 paths**, 84 under `/organization`, 33 webhooks, 2665 schemas.
+> - Five paths exist only upstream, all organization-admin
+>   (`/organization`, `/organization/api_key_expiry_policy`,
+>   `/organization/api_key_settings`, `/organization/service_tier_settings`,
+>   `/organization/projects/{project_id}/api_key_expiry_policy`); zero exist
+>   only in the python copy. The schema sets diverge both ways, and the
+>   python-only names are codegen artifacts (`ChatModel`, `FilePurpose`,
+>   `CreateRunRequestWithoutStream`) — `.transformed.yml` is a generator
+>   input, not a mirror. `openai-cli` carries a third copy at 249 paths, and
+>   all three declare `info.version: 2.3.0`, so that field is useless as a
+>   freshness signal.
+>
+> **Does the difference matter to `scripts/audit_upstream_paths.py`?** Not for
+> the relay's current routes. Neither document prefixes paths with `/v1`
+> (both declare `servers: https://api.openai.com/v1`), so the script's control
+> assertion passes against either; deprecated operations are identical (61 in
+> each, no one-sided difference), so the drift check — the only non-zero exit —
+> cannot change answer; and the relay serves no `/v1/organization*` route. Only
+> the coverage report shifts, listing `/organization` at 89 paths instead of 84.
+>
+> **Conclusion:** keep the openai-python copy as the audit script's input (it is
+> what the script documents and what `app/api/action_schemas.py` derives from),
+> and pull `openai/openai-openapi` separately when the question is what the API
+> currently offers — it is the publication point and runs a few paths ahead of
+> the SDK regeneration cycle. Full evidence in
+> `github-openai/openai-openapi.md`.
+
+> Promoted on 2026-12-21 from a local shallow clone (`pull_status: fetched`):
+> `openai-quickstart-python` → `github-openai/openai-quickstart-python.md`.
+> Pinned at `ec8890d`; dormant since 2024-02-29 and built on the sunset
+> Assistants API, so it is a record rather than a template.
 
 > Promoted on 2026-08-15, all `pull_status: fetched` from local shallow clones:
 > `openai-node` → `node-sdk/openai-node.md` (already fetched 2026-07-16),
