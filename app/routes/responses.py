@@ -37,6 +37,11 @@ async def create_response(request: Request):
         )
     return await forward_openai_request(request)
 
+@router.post("/responses/input_tokens")
+async def responses_input_tokens(request: Request):
+    """Canonical alias for the Responses input-token count endpoint."""
+    return await forward_openai_request(request)
+
 @router.get("/responses/{response_id}")
 async def retrieve_response(response_id: str, request: Request):
     """
