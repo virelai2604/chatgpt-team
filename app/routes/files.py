@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import json
 from typing import Dict
 
 import httpx
@@ -42,23 +43,43 @@ def _filter_response_headers(headers: httpx.Headers) -> Dict[str, str]:
 
 
 async def _is_user_data_file(file_id: str, request: Request) -> bool:
-    """
-    Best-effort guardrail:
-    - If we can confirm purpose == 'user_data', block content download.
-    - If we cannot confirm (metadata fetch fails), do not introduce new 5xx.
-    """
+    """Deny user_data content and fail closed if trusted file metadata is unavailable."""
+    # This is a metadata lookup, not an SSE request: caller Accept must not turn
+    # the internal policy check into a streaming response or bypass JSON parsing.
+    metadata_headers = {k: v for k, v in request.headers.items() if k.lower() != "accept"}
+    metadata_headers["Accept"] = "application/json"
     try:
         meta = await forward_openai_method_path(
             "GET",
             f"/v1/files/{file_id}",
-            inbound_headers=request.headers,
+            inbound_headers=metadata_headers,
         )
-    except HTTPException:
-        return False
-    except Exception:
-        return False
+        if isinstance(meta, Response):
+            if not 200 <= meta.status_code < 300:
+                raise ValueError("Metadata status is not successful")
+            def unique_pairs(pairs):
+                result = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError("Duplicate metadata key")
+                    result[key] = value
+                return result
 
-    return isinstance(meta, dict) and str(meta.get("purpose", "")).strip().lower() == "user_data"
+            meta = json.loads(meta.body, object_pairs_hook=unique_pairs)
+        if not isinstance(meta, dict) or meta.get("id") != file_id or meta.get("object") != "file":
+            raise ValueError("Metadata identity is unavailable")
+        purpose = meta.get("purpose")
+        if purpose not in (
+            "assistants", "assistants_output", "batch", "batch_output",
+            "fine-tune", "fine-tune-results", "vision", "evals", "user_data",
+        ):
+            raise ValueError("Metadata purpose is unavailable")
+    except Exception as exc:
+        # 424 is a dependency failure, not a new 5xx; do not fetch content or
+        # expose upstream metadata or transport details when purpose is unknown.
+        raise HTTPException(status_code=424, detail="File purpose could not be verified") from exc
+
+    return purpose == "user_data"
 
 
 @router.get("/files")
@@ -139,6 +160,8 @@ async def actions_files_upload(payload: ActionsFileUploadRequest, request: Reque
         forward_accept=True,
         path_hint=upstream_path,
     )
+    # The wrapper receives JSON; the upstream file body is multipart.
+    headers = {key: value for key, value in headers.items() if key.lower() != "content-type"}
 
     settings = get_settings()
     timeout_s = float(getattr(settings, "timeout_seconds", 60.0) or 60.0)
@@ -156,7 +179,7 @@ async def actions_files_upload(payload: ActionsFileUploadRequest, request: Reque
     except httpx.TimeoutException as exc:
         raise HTTPException(status_code=504, detail="Upstream timeout while uploading file") from exc
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"Upstream HTTP error while uploading file: {exc!r}") from exc
+        raise HTTPException(status_code=502, detail=f"Upstream HTTP error while uploading file: {type(exc).__name__}") from exc
 
     # Return upstream response as-is (JSON error bodies included)
     return Response(

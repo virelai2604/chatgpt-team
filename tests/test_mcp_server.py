@@ -405,3 +405,49 @@ def test_r114_search_invalid_json(client, monkeypatch, httpx_mock):
     result = _call_tool(client, "search", {"query": "b008-probe"})
     assert result.get("isError") is True
     assert "502" in result["content"][0]["text"]
+
+
+
+@pytest.mark.parametrize("status,content", [
+    (200, {"data": [{"type": "text", "text": "fixture one"}, {"type": "text", "text": "fixture two"}]}),
+    (302, {"data": []}),
+    (429, {"error": {"message": "fixture-private"}}),
+    (200, None),
+    (200, {"data": "fixture-private"}),
+    (200, {"data": [None]}),
+    (200, {"data": [{"type": "text", "text": 1}]}),
+])
+def test_r128_mcp_fetch_content_guard(client, monkeypatch, httpx_mock, status, content):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", "vs-fixture")
+    httpx_mock.add_response(method="GET", url="https://api.openai.com/v1/files/file-A",
+                            json={"id": "file-A", "object": "file", "filename": "fixture.txt"})
+    target = "https://api.openai.com/v1/vector_stores/vs-fixture/files/file-A/content"
+    if content is None:
+        httpx_mock.add_response(method="GET", url=target, status_code=status, text="fixture-private")
+    else:
+        httpx_mock.add_response(method="GET", url=target, status_code=status, json=content)
+    result = _call_tool(client, "fetch", {"id": "file-A"})
+    if status == 200 and isinstance(content, dict) and content.get("data") == [
+        {"type": "text", "text": "fixture one"}, {"type": "text", "text": "fixture two"}
+    ]:
+        assert not result.get("isError"), result
+        assert _payload(result)["text"] == "fixture one\nfixture two"
+    else:
+        assert result.get("isError") is True
+        assert "fixture-private" not in result["content"][0]["text"]
+
+
+@pytest.mark.parametrize("body", [
+    '{"data":[],"data":[{"type":"text","text":"fixture-private"}]}',
+    '{"data":[{"type":"text","text":"private-one","text":"fixture-private"}]}',
+])
+def test_r182_duplicate_content(client, monkeypatch, httpx_mock, body):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", "vs-fixture")
+    httpx_mock.add_response(method="GET", url="https://api.openai.com/v1/files/file-A",
+                            json={"id": "file-A", "object": "file", "filename": "fixture.txt"})
+    httpx_mock.add_response(method="GET",
+                            url="https://api.openai.com/v1/vector_stores/vs-fixture/files/file-A/content",
+                            status_code=200, content=body.encode())
+    result = _call_tool(client, "fetch", {"id": "file-A"})
+    assert result.get("isError") is True
+    assert "fixture-private" not in result["content"][0]["text"]

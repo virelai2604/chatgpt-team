@@ -140,7 +140,7 @@ async def actions_create_upload_part(upload_id: str, payload: ActionsUploadPartR
     except httpx.TimeoutException as exc:
         raise HTTPException(status_code=504, detail="Upstream timeout while uploading part") from exc
     except httpx.HTTPError as exc:
-        raise HTTPException(status_code=502, detail=f"Upstream HTTP error while uploading part: {exc!r}") from exc
+        raise HTTPException(status_code=502, detail=f"Upstream HTTP error while uploading part: {type(exc).__name__}") from exc
 
     return Response(
         content=resp.content,

@@ -82,7 +82,7 @@ async def containers_file_content(request: Request, container_id: str, file_id: 
         # failure, so every route now degrades identically.
         raise HTTPException(
             status_code=424,
-            detail=f"Upstream request failed: {type(exc).__name__}: {exc}",
+            detail=f"Upstream request failed: {type(exc).__name__}",
         ) from exc
 
     status = upstream.status_code

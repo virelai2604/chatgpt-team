@@ -15,7 +15,9 @@ from app.routes.responses import router
 
 class RelayUpstreamHeadersTest(unittest.TestCase):
     def test_credential_is_removed_case_insensitively(self) -> None:
-        with patch.object(settings, "OPENAI_API_KEY", "fixture-upstream-value"):
+        with (patch.object(settings, "OPENAI_API_KEY", "fixture-upstream-value"),
+              patch.object(settings, "OPENAI_ORGANIZATION", None),
+              patch.object(settings, "OPENAI_PROJECT", None)):
             for path in (None, "/v1/responses", "/v1/files", "/v1/uploads/upload-fixture/parts"):
                 for key in ("X-Relay-Key", "x-relay-key", "X-rElAy-kEy"):
                     with self.subTest(path=path, key=key):
@@ -28,7 +30,7 @@ class RelayUpstreamHeadersTest(unittest.TestCase):
                         self.assertNotIn("x-relay-key", normalized)
                         self.assertNotIn("connection", normalized)
                         self.assertEqual(normalized["authorization"], "Bearer fixture-upstream-value")
-                        self.assertEqual(normalized["openai-project"], "proj_fixture")
+                        self.assertNotIn("openai-project", normalized)
                         self.assertEqual(normalized["accept"], "application/json")
 
     def test_upload_beta_removed_without_losing_content_type(self) -> None:

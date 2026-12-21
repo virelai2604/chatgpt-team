@@ -158,6 +158,11 @@ def build_outbound_headers(
             continue
         if lk in {"host", "content-length"}:
             continue
+        if lk in {"openai-organization", "openai-project"}:
+            # Routing is server-controlled. If no project/org is configured,
+            # let the upstream key determine scope; never accept caller-selected
+            # routing or case-variant duplicate header values.
+            continue
         if lk in {"authorization", "x-relay-key"}:
             # Relay credentials terminate here; only upstream authorization is forwarded.
             continue
@@ -185,7 +190,7 @@ def build_outbound_headers(
 
     out["Accept-Encoding"] = "identity"
 
-    # Optional: forward OpenAI project/org headers if present in Settings (do not invent).
+    # Optional server-configured routing; do not forward client routing headers.
     org = getattr(settings, "OPENAI_ORG_ID", None) or getattr(settings, "OPENAI_ORGANIZATION", None)
     if org and "OpenAI-Organization" not in out:
         out["OpenAI-Organization"] = str(org)
@@ -271,8 +276,12 @@ async def forward_openai_request(
     timeout_s = _get_timeout_seconds(settings)
 
     if wants_stream:
-        upstream_cm = client.stream(method_final, url, headers=headers, content=body, timeout=timeout_s)
-        upstream_resp = await upstream_cm.__aenter__()
+        try:
+            upstream_cm = client.stream(method_final, url, headers=headers, content=body, timeout=timeout_s)
+            upstream_resp = await upstream_cm.__aenter__()
+        except httpx.HTTPError as e:
+            # Map transport failure before response start, without exposing raw upstream error.
+            raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}") from e
 
         async def _iter() -> Any:
             try:
@@ -298,7 +307,7 @@ async def forward_openai_request(
             timeout=timeout_s,
         )
     except httpx.HTTPError as e:
-        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}: {e}") from e
+        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}") from e
 
     if _is_upload_parts_path(upstream_path_final) and upstream_resp.status_code >= 400:
         summary = _summarize_upstream_error(
@@ -366,8 +375,12 @@ async def forward_openai_method_path(
     client = get_async_httpx_client()
 
     if wants_stream:
-        upstream_cm = client.stream(method_u, url, headers=headers, content=body_bytes, timeout=timeout_s)
-        upstream_resp = await upstream_cm.__aenter__()
+        try:
+            upstream_cm = client.stream(method_u, url, headers=headers, content=body_bytes, timeout=timeout_s)
+            upstream_resp = await upstream_cm.__aenter__()
+        except httpx.HTTPError as e:
+            # Map transport failure before response start, without exposing raw upstream error.
+            raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}") from e
 
         async def _iter() -> Any:
             try:
@@ -393,7 +406,7 @@ async def forward_openai_method_path(
             timeout=timeout_s,
         )
     except httpx.HTTPError as e:
-        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}: {e}") from e
+        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}") from e
 
     return Response(
         content=upstream_resp.content,
@@ -424,7 +437,7 @@ async def forward_embeddings_create(
         url = build_upstream_url("/v1/embeddings")
         resp = await client.post(url, headers=headers, json=body, timeout=timeout_s)
     except httpx.HTTPError as e:
-        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}: {e}") from e
+        raise HTTPException(status_code=424, detail=f"Upstream request failed: {type(e).__name__}") from e
 
     # Even for non-2xx, OpenAI returns JSON error bodies; pass through as dict when possible.
     # Non-2xx is raised with the upstream status so the route cannot report it as 200.
