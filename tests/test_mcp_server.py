@@ -286,3 +286,40 @@ def test_b008_search_upstream_error(client, monkeypatch, httpx_mock):
     assert result.get("isError") is True
     assert "502" in result["content"][0]["text"]
     _b008_request_limit(httpx_mock, 20)
+
+
+@pytest.mark.parametrize("row", [None, "malformed", 123, []])
+def test_r114_search_skips_malformed_rows(client, monkeypatch, httpx_mock, row):
+    _b008_mock_search(monkeypatch, httpx_mock, [row, {"file_id": "file-valid"}])
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert not result.get("isError"), result
+    assert [x["id"] for x in _payload(result)["results"]] == ["file-valid"]
+    _b008_request_limit(httpx_mock, 20)
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 500, 503])
+def test_r114_search_upstream_status(client, monkeypatch, httpx_mock, status):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", B008_STORE)
+    httpx_mock.add_response(method="POST", url=B008_URL, status_code=status,
+                            json={"error": {"message": "private fixture"}})
+    response = client.post("/v1/bifl/search", json={"query": "b008-probe"},
+                           headers={"Authorization": f"Bearer {KEY}"})
+    assert response.status_code == 502
+    assert "private fixture" not in response.text
+
+
+@pytest.mark.parametrize("body", [[], {"data": {}}, {"data": None}, {"unexpected": []}])
+def test_r114_search_invalid_shape(client, monkeypatch, httpx_mock, body):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", B008_STORE)
+    httpx_mock.add_response(method="POST", url=B008_URL, json=body)
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert result.get("isError") is True
+    assert "502" in result["content"][0]["text"]
+
+
+def test_r114_search_invalid_json(client, monkeypatch, httpx_mock):
+    monkeypatch.setenv("BIFL_VECTOR_STORE_ID", B008_STORE)
+    httpx_mock.add_response(method="POST", url=B008_URL, content=b"<html>bad</html>")
+    result = _call_tool(client, "search", {"query": "b008-probe"})
+    assert result.get("isError") is True
+    assert "502" in result["content"][0]["text"]

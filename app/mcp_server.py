@@ -147,7 +147,14 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
         data = await _call("POST", "/v1/bifl/search", {"query": query, "limit": 20})
         results = []
         seen = set()
-        for item in data.get("results") or []:
+        if not isinstance(data, dict):
+            data = {}
+        items = data.get("results")
+        if not isinstance(items, list):
+            items = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
             file_id = item.get("file_id")
             if not isinstance(file_id, str) or not file_id.strip() or file_id in seen:
                 continue
