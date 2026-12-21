@@ -158,7 +158,8 @@ def build_outbound_headers(
             continue
         if lk in {"host", "content-length"}:
             continue
-        if lk == "authorization":
+        if lk in {"authorization", "x-relay-key"}:
+            # Relay credentials terminate here; only upstream authorization is forwarded.
             continue
         if lk == "accept-encoding":
             continue
