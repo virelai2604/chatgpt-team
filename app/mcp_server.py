@@ -138,7 +138,15 @@ def build_mcp_server(app: FastAPI) -> MCPServer:
     async def list_models() -> Dict[str, Any]:
         """List the model ids the relay's OpenAI key can use."""
         data = await _call("GET", "/v1/models")
-        ids = sorted(m.get("id") for m in data.get("data") or [] if m.get("id"))
+        rows = data.get("data")
+        if not isinstance(rows, list) or any(
+            not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"].strip()
+            for row in rows
+        ):
+            raise ToolError("Relay returned invalid model inventory")
+        ids = sorted({row["id"] for row in rows})
+        if data.get("source") == "test_fixture":
+            return {"models": ids, "count": len(ids), "source": "test_fixture"}
         return {"models": ids, "count": len(ids)}
 
     @mcp.tool(title="Search BIFL knowledge", annotations=_READ_ONLY)

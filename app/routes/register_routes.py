@@ -68,7 +68,7 @@ def register_routes(app: _RouterLike) -> None:
     app.include_router(embeddings.router)  # /v1/embeddings
     app.include_router(images.router)      # /v1/images
     app.include_router(videos.router)      # /v1/videos
-    app.include_router(models.router)      # /v1/models (local stub)
+    app.include_router(models.router)      # /v1/models (upstream inventory)
 
     # Files & uploads (multipart, binary content)
     app.include_router(files.router)         # /v1/files

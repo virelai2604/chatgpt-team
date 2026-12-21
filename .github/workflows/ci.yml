@@ -126,6 +126,9 @@ jobs:
 
       - name: Run tests
         env:
+          APP_MODE: test
+          ENVIRONMENT: test
+          RELAY_MODELS_TEST_FIXTURE: "1"
           RELAY_AUTH_ENABLED: "false"
         run: |
           set -euo pipefail
@@ -140,6 +143,9 @@ jobs:
       # running those still requires a real key and a deliberate opt-in.
       - name: Start a local relay
         env:
+          APP_MODE: test
+          ENVIRONMENT: test
+          RELAY_MODELS_TEST_FIXTURE: "1"
           RELAY_KEY: ci-integration-key
           RELAY_AUTH_ENABLED: "true"
         run: |

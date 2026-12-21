@@ -162,6 +162,11 @@ def build_outbound_headers(
             continue
         if lk == "accept-encoding":
             continue
+        if lk == "openai-beta" and path_hint and (
+            path_hint == "/v1/uploads" or path_hint.startswith("/v1/uploads/")
+        ):
+            # Uploads are GA; neither a client nor the relay needs a beta header.
+            continue
         out[k] = v
         
     out["Authorization"] = f"Bearer {upstream_key}"
@@ -188,10 +193,6 @@ def build_outbound_headers(
     if project and "OpenAI-Project" not in out:
         out["OpenAI-Project"] = str(project)
 
-    beta = getattr(settings, "OPENAI_ASSISTANTS_BETA", None)
-    if beta and path_hint and path_hint.startswith("/v1/uploads"):
-        out.setdefault("OpenAI-Beta", str(beta))
-        
     return out
 
 

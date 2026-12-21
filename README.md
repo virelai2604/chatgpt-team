@@ -74,6 +74,30 @@ The Actions schema is **curated** (subset) to expose only Actions-safe endpoints
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
+## Realtime GA (direct OpenAI, not the relay)
+
+The relay intentionally does not expose a Realtime WebSocket proxy or the
+retired beta session route. For a trusted server, connect directly to
+`wss://api.openai.com/v1/realtime?model=gpt-realtime` using the server's
+OpenAI bearer credential; do not send a beta header. For a browser/mobile
+client, mint a short-lived client secret server-side at
+`POST /v1/realtime/client_secrets` and use the GA WebRTC calls endpoint.
+Do not expose a long-lived API key to a browser.
+
+For GA session updates, set `session.type` to `realtime`, specify
+`output_modalities`, and nest audio configuration under `session.audio`.
+Consume GA output events (`response.output_text.delta`,
+`response.output_audio.delta`, `response.output_audio_transcript.delta`).
+See [OpenAI Realtime GA guide](https://developers.openai.com/api/docs/guides/realtime).
+
+The relay does not need `OPENAI_REALTIME_BETA` or `RELAY_REALTIME_WS_ENABLED`.
+`REALTIME_MODEL` may remain in a separate direct Realtime client's environment.
+The relay also no longer needs `OPENAI_ASSISTANTS_BETA`; uploads remain supported.
+Remove obsolete variables from a running service only after checking its
+release and other consumers, because saving hosting environment changes can
+restart or redeploy that service. The text default remains independently
+configured through `DEFAULT_MODEL`.
+
 ## OpenAI Workspace Source Policy
 
 This repository stores distilled source-of-truth documents, runbooks, policies,

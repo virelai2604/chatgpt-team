@@ -129,6 +129,9 @@ async def actions_create_upload_part(upload_id: str, payload: ActionsUploadPartR
         path_hint=upstream_path,
     )
 
+    # The inbound request is JSON, but the upstream body is multipart.
+    # Let HTTPX generate a Content-Type with the actual multipart boundary.
+    headers = {key: value for key, value in headers.items() if key.lower() != "content-type"}
     client = get_async_httpx_client()
     files = {"data": (payload.filename, raw, payload.mime_type)}
 

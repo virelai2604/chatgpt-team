@@ -49,9 +49,6 @@ services:
       - key: OPENAI_API_KEY
         sync: false
 
-      - key: OPENAI_ASSISTANTS_BETA
-        value: assistants=v2
-
       # -------- Auth (recommended ON for production) --------
       - key: RELAY_AUTH_ENABLED
         value: true
@@ -71,7 +68,7 @@ services:
 
       # -------- Default models --------
       - key: DEFAULT_MODEL
-        value: gpt-5.5
+        value: gpt-6.2-sol
 
       # -------- Relay identity / runtime --------
       - key: RELAY_HOST
