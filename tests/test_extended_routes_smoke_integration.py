@@ -274,22 +274,3 @@ def test_responses_create_with_tools_no_5xx() -> None:
         timeout=DEFAULT_TIMEOUT_S,
     )
     assert r.status_code < 500, f"responses tools returned {r.status_code}: {r.text[:400]}"
-
-
-@pytest.mark.integration
-def test_actions_videos_generations_invalid_model_no_5xx() -> None:
-    """Actions videos should validate and never 5xx for invalid payloads."""
-
-    payload = {
-        "prompt": "ping",
-        "model": "__invalid_model__",
-        "size": "720x1280",
-        "seconds": 4,
-    }
-    r = requests.post(
-        f"{RELAY_BASE_URL}/v1/actions/videos/generations",
-        headers=_auth_headers({"Content-Type": "application/json"}),
-        json=payload,
-        timeout=DEFAULT_TIMEOUT_S,
-    )
-    assert r.status_code < 500, f"actions videos returned {r.status_code}: {r.text[:400]}"

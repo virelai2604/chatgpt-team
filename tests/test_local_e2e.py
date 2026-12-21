@@ -238,13 +238,13 @@ async def test_actions_images_routes_registered() -> None:
 
 
 @pytest.mark.asyncio
-async def test_actions_uploads_videos_routes_registered() -> None:
+async def test_actions_uploads_routes_registered() -> None:
     paths = _registered_paths()
     assert "/v1/actions/uploads" in paths
     assert "/v1/actions/uploads/{upload_id}/parts" in paths
     assert "/v1/actions/uploads/{upload_id}/complete" in paths
     assert "/v1/actions/uploads/{upload_id}/cancel" in paths
-    assert "/v1/actions/videos" in paths
+    assert "/v1/actions/videos" not in paths  # Sora removed 2026-12-21
     assert "/v1/responses:stream" in paths
 
 

@@ -23,7 +23,7 @@ Design
 * **Curated, not exhaustive.** Mirrors `actions_openapi_groups` in
   `app/api/tools_api.py`, minus file uploads (which need multipart bytes the
   MCP tool-call shape does not carry) and minus the deprecated image-variation
-  and Sora video endpoints.
+  endpoint. The Sora video endpoints were removed from the relay entirely.
 
 `search` and `fetch` use the shape ChatGPT expects for knowledge sources:
 `search` returns `{"results": [{"id", "title", "url"}]}` and `fetch` returns

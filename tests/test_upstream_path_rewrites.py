@@ -11,10 +11,11 @@ does *not* serve is forwarded verbatim and can only 404 upstream.
 `POST /v1/images` was exactly that. OpenAI's spec declares `/v1/images/generations`,
 `/v1/images/edits` and `/v1/images/variations` -- there is no bare `/v1/images`.
 Checked against `api_reference/openapi.transformed.yml` from openai/openai-python
-at v3.1.0 (`10ee3f0d`). `/v1/videos/generations` had already been given an explicit
-rewrite; `/v1/images` had not, and shared a handler with `/images/generations`.
+at v3.1.0 (`10ee3f0d`). `/v1/images` shared a handler with `/images/generations`.
+(The `/v1/videos/generations` alias was pinned here too until the Sora video
+routes were removed on 2026-12-21.)
 
-These tests pin the rewrite target for both aliases, so an alias cannot silently
+These tests pin the rewrite target for each alias, so an alias cannot silently
 regress to forwarding its own path.
 """
 
@@ -31,7 +32,6 @@ pytestmark = pytest.mark.unit
 # alias path -> the upstream path it must be rewritten to
 REWRITES = {
     "/v1/images": "/v1/images/generations",
-    "/v1/videos/generations": "/v1/videos",
 }
 
 
@@ -48,21 +48,9 @@ def captured(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
     # Patch at each call site: the routers imported the symbol by name.
     import app.routes.images as images_mod
-    import app.routes.videos as videos_mod
 
     monkeypatch.setattr(images_mod, "forward_openai_request", fake_forward)
-    monkeypatch.setattr(videos_mod, "forward_openai_method_path", _method_path_shim(seen))
     return seen
-
-
-def _method_path_shim(seen: list[str]):
-    async def fake(method, path, **kwargs):
-        from fastapi.responses import JSONResponse
-
-        seen.append(path)
-        return JSONResponse({"ok": True})
-
-    return fake
 
 
 @pytest.mark.parametrize(("alias", "expected"), sorted(REWRITES.items()))

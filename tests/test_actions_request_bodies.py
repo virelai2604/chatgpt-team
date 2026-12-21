@@ -100,31 +100,34 @@ def test_actions_document_stays_small_enough_to_import() -> None:
     assert size_kb < 100, f"Actions document has grown to {size_kb:.0f} KB — did a full schema get inlined?"
 
 
-def test_deprecated_sora_video_routes_are_not_advertised_to_chatgpt() -> None:
-    """Sora shuts down in September; models must not be pointed at it.
+def test_sora_video_surface_is_gone() -> None:
+    """The Sora video surface was removed entirely, as realtime was.
 
-    openai/openai-python@721cb1cd stamps `deprecated: true` on the video paths.
-    The routes stay served for direct callers until the shutdown -- this only
-    asserts they are absent from the Actions subset, not that they are gone.
+    openai/openai-openapi@84a02f9 (2026-12-21) attaches this to every `sora-2*`
+    model: "The Videos API and Sora models shut down on September 24, 2026."
+    Every `/v1/videos*` call could therefore only fail upstream, so the routes,
+    the `/v1/videos/generations` alias, the `/v1/actions/videos*` wrappers and
+    the `/v1/proxy` allowlist entries were deleted rather than kept as
+    deprecated. Revive them only if OpenAI reopens the API.
     """
-    doc = _actions_doc()
-    advertised = sorted(p for p in doc.get("paths", {}) if "video" in p)
-    assert not advertised, (
-        f"deprecated Sora video paths are advertised to ChatGPT: {advertised}. "
-        "Remove 'videos_actions' from actions_openapi_groups in _build_manifest()."
-    )
-
-    # ...but they must still be served, or this removed capability instead of an ad.
     with TestClient(app) as client:
-        served = set(client.get("/openapi.json").json()["paths"])
-    assert "/v1/videos" in served, "video routes should still work for direct callers"
+        served = sorted(p for p in client.get("/openapi.json").json()["paths"] if "video" in p)
+    assert not served, f"video routes should be gone but are still served: {served}"
+
+    # /v1/proxy must not reach them either, or the removal is only cosmetic.
+    from app.routes.proxy import _is_allowlisted
+
+    for method, path in [("GET", "/v1/videos"), ("GET", "/v1/videos/v_1"), ("DELETE", "/v1/videos/v_1")]:
+        assert not _is_allowlisted(method, path), f"/v1/proxy still allows {method} {path}"
+
+    advertised = sorted(p for p in _actions_doc().get("paths", {}) if "video" in p)
+    assert not advertised, f"video paths are advertised to ChatGPT: {advertised}"
 
 
 def test_realtime_surface_is_gone() -> None:
     """The realtime surface was removed entirely, not merely unadvertised.
 
-    Unlike the Sora video routes -- deprecated but still working, so still served
-    -- realtime was deleted outright, on three independent grounds:
+    Realtime was deleted outright, on three independent grounds:
 
     1. `POST /v1/realtime/sessions` returned 404 from OpenAI. Verified live on
        2026-08-14 through the integration-live job:

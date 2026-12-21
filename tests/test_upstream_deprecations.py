@@ -4,9 +4,10 @@
 Why this exists
 ---------------
 The relay keeps serving endpoints OpenAI has deprecated, deliberately: direct
-callers should not break on OpenAI's schedule. The convention established for the
-Sora video routes is to keep serving them but withdraw them from the Actions
-subset, so models are not pointed at something going away.
+callers should not break on OpenAI's schedule. The convention is to keep serving
+them but withdraw them from the Actions subset, so models are not pointed at
+something going away. Once an endpoint actually stops working upstream it is
+deleted instead, as realtime and the Sora video routes were.
 
 What was missing is the third part: saying so in the relay's own OpenAPI document.
 Between the 2026-08-15 pin (10ee3f0d) and the 2026-12-08 pin (60620821), OpenAI
@@ -37,13 +38,11 @@ pytestmark = pytest.mark.unit
 # 606208213935df7e5c6cea1f23547fc78d42bb9f (openai-python, 2026-12-07).
 DEPRECATED_UPSTREAM = {
     "POST /v1/images/variations",
-    "GET /v1/videos",
-    "POST /v1/videos",
-    "GET /v1/videos/{video_id}",
-    "DELETE /v1/videos/{video_id}",
-    "GET /v1/videos/{video_id}/content",
-    "POST /v1/videos/{video_id}/remix",
 }
+
+# The /v1/videos family used to be listed here. It was removed from the relay on
+# 2026-12-21 once openai/openai-openapi@84a02f9 recorded that "The Videos API and
+# Sora models shut down on September 24, 2026" -- deprecation became removal.
 
 METHODS = ("get", "post", "put", "patch", "delete")
 
@@ -79,8 +78,8 @@ def test_deprecated_routes_are_still_served() -> None:
     """Deprecation withdraws advertising, not capability.
 
     Direct callers must keep working until OpenAI actually removes the endpoint;
-    this is what separates the video/variations treatment from realtime, which was
-    deleted outright because it 404'd upstream.
+    this is what separates the variations treatment from realtime and Sora video,
+    which were deleted outright once they could only fail upstream.
     """
     served = set(app.openapi()["paths"])
     for name in sorted(DEPRECATED_UPSTREAM):

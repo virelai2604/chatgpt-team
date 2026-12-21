@@ -305,7 +305,7 @@ async def create_image_legacy(request: Request) -> Response:
     preserves the inbound path, so a POST here was forwarded verbatim to
     https://api.openai.com/v1/images and could only 404 upstream.
 
-    Rewritten to the canonical path, the same way /videos/generations is.
+    Rewritten to the canonical path.
     """
     logger.info("→ [images.legacy] %s %s", request.method, request.url.path)
     return await forward_openai_request(request, upstream_path="/v1/images/generations")

@@ -28,7 +28,7 @@ return await forward_openai_request(request, upstream_path="/v1/images/generatio
 
 This is not hypothetical. `POST /v1/images` shipped this way — OpenAI declares only
 `/images/generations`, `/images/edits`, `/images/variations`, so every call 404'd. Fixed
-in #69; `/videos/generations` → `/videos` is the same pattern.
+in #69.
 
 **Before adding a route, confirm the path exists in the official spec** (see the
 `openai-reference-priority` rule). If it does not, it is an alias and needs a rewrite

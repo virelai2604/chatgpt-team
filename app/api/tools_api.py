@@ -39,11 +39,6 @@ def _build_manifest() -> Dict[str, Any]:
             "/v1/actions/uploads/{upload_id}/complete",
             "/v1/actions/uploads/{upload_id}/cancel",
         ],
-        "videos_actions": [
-            "/v1/actions/videos",
-            "/v1/actions/videos/generations",
-            "/v1/actions/videos/{video_id}/remix",
-        ],
         "uploads": [
             "/v1/uploads",
             "/v1/uploads/{upload_id}/parts",
@@ -71,12 +66,11 @@ def _build_manifest() -> Dict[str, Any]:
             "images_actions",
             "files_actions",
             "uploads_actions",
-            # "videos_actions" is deliberately absent. openai/openai-python@721cb1cd
-            # stamps `deprecated: true` on the Sora video paths ahead of a September
-            # shutdown, so advertising them to ChatGPT points models at an API with
-            # an expiry date. The routes stay served for direct callers until then;
-            # they are simply no longer offered as Actions. Re-add this entry only
-            # if OpenAI reverses the deprecation.
+            # No videos group exists any more. openai/openai-openapi@84a02f9
+            # (2026-12-21) says "The Videos API and Sora models shut down on
+            # September 24, 2026", so every /v1/videos* call could only fail
+            # upstream. The routes and their /v1/actions/videos* wrappers were
+            # deleted, as realtime was below.
             "proxy",
             # No realtime group exists any more. POST /v1/realtime/sessions returned 404
             # from OpenAI, their SDK dropped the endpoint, and the supported pattern is

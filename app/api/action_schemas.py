@@ -23,8 +23,7 @@ Provenance
 Field names, types and `required` lists are taken from OpenAI's own published
 spec — `api_reference/openapi.transformed.yml` in openai/openai-python, the
 same document that generates the SDK. The relevant component schemas are
-`CreateResponse`, `CreateEmbeddingRequest`, `CreateImageRequest`,
-and `CreateVideoMultipartBody`.
+`CreateResponse`, `CreateEmbeddingRequest` and `CreateImageRequest`.
 
 They are deliberately *not* verbatim copies. `CreateResponse` alone pulls in 203
 component schemas and ~141 KB once its `$ref` graph is resolved; inlining that
@@ -186,46 +185,6 @@ IMAGES_GENERATIONS_BODY = _json_body(
             "moderation": {"type": "string"},
             "style": {"type": "string"},
             "user": {"type": "string"},
-        },
-        "additionalProperties": True,
-    }
-)
-
-# --- /v1/actions/videos ----------------------------------------------------
-# Source: CreateVideoMultipartBody. NOTE: openai/openai-python@721cb1cd stamps
-# `deprecated: true` on the video paths — the Sora APIs shut down in September.
-# The schema is documented because the routes still work today; whether the
-# relay should keep advertising them to ChatGPT is a separate decision.
-VIDEOS_CREATE_BODY = _json_body(
-    {
-        "type": "object",
-        "title": "CreateVideo",
-        "description": (
-            f"Body for POST /v1/actions/videos. From CreateVideoMultipartBody in {_SPEC}. "
-            "DEPRECATED upstream: the Sora video APIs are scheduled for shutdown in September."
-        ),
-        "required": ["prompt"],
-        "properties": {
-            "prompt": {"type": "string", "description": "Text description of the video to generate."},
-            "model": {"type": "string", "description": "Video model ID."},
-            "seconds": {"description": "Clip duration."},
-            "size": {"type": "string", "description": "Output resolution, e.g. 1280x720."},
-        },
-        "additionalProperties": True,
-    }
-)
-
-VIDEOS_REMIX_BODY = _json_body(
-    {
-        "type": "object",
-        "title": "RemixVideo",
-        "description": (
-            "Body for POST /v1/actions/videos/{video_id}/remix. "
-            "DEPRECATED upstream: the Sora video APIs are scheduled for shutdown in September."
-        ),
-        "required": ["prompt"],
-        "properties": {
-            "prompt": {"type": "string", "description": "How the source video should be changed."}
         },
         "additionalProperties": True,
     }
