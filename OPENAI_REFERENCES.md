@@ -40,6 +40,8 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 
 ---
 
+> **2026-12-22 reference reconciliation:** see the [pinned official repository inventory and engineering lessons](reference/openai/upstream-reference-review-20261222.md). This is a documentation-only review, not a dependency upgrade, production capability claim, or corpus refresh. Earlier narrative claims require current authoritative verification before operational use.
+
 ## 1. Official GitHub repos
 
 | Repo | What it is | Link |
@@ -102,7 +104,7 @@ response = client.responses.create(
 print(response.output_text)
 ```
 
-The relay's own `DEFAULT_MODEL` is still `gpt-5.5`. That is a separate setting, so change it in `render.yaml` / `app/core/config.py` only on purpose.
+The relay's effective `DEFAULT_MODEL` is deployment configuration, not an upstream SDK fact. Check the authorized runtime settings separately; this reference review does not change the model or environment.
 
 **Official SDK — embeddings:**
 ```python

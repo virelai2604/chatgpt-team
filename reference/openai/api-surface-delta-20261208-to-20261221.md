@@ -15,17 +15,23 @@ pins:
 Follow-up to `api-surface-delta-20260815-to-20261208.md`, using the same method.
 Reproduce with `scripts/audit_upstream_paths.py`.
 
+> **2026-12-22 verification boundary:** exact pinned spec path counts, first-segment groups and the 32 newly deprecated method/path operations were independently reconciled. The remaining narrative details (shutdown dates, model claims, and runtime implications) retain their historical review status and are not independently verified by this structural check. Consult the current official documentation and runtime tests before any configuration or route change.
+
 ## Scale
 
 |                | 2026-12-08 (`60620821`) | 2026-12-21 (`f8be693b`) |
 |---|---|---|
 | paths          | 258 | 267 |
-| endpoint groups| 32  | 32  |
+| path groups (first nonempty path segment) | 33 | 33 |
 | document size  | 4.27 MB | 4.53 MB |
 
 **+9 paths, 0 removed, no new endpoint groups.** `openai/openai-openapi` (`84a02f9`)
-declares 272 paths: it also lists `?beta=true` variants and two API-key
-expiry-policy paths that the transformed document doesn't yet carry.
+declares 272 paths. The five exact path keys missing from the transformed document are:
+- `/organization`
+- `/organization/api_key_expiry_policy`
+- `/organization/api_key_settings`
+- `/organization/projects/{project_id}/api_key_expiry_policy`
+- `/organization/service_tier_settings`
 
 ## New paths (9, plus 2 in openai-openapi only)
 
