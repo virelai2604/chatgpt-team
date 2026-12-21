@@ -1,184 +1,83 @@
 ---
 source_id: gh_openai_cookbook
-title: openai/openai-cookbook — selected notebooks (Responses / File Search / Agents / Evals)
+title: openai/openai-cookbook — curated live entries (Responses / embeddings / Agents SDK / MCP plugins / Promptfoo)
 category: cookbook_selected
 source_urls:
   - https://github.com/openai/openai-cookbook
   - https://raw.githubusercontent.com/openai/openai-cookbook/main/registry.yaml
-  - https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/File_Search_Responses.ipynb
-  - https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/responses_api/responses_example.ipynb
-  - https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/agents_sdk/parallel_agents.ipynb
-  - https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/evaluation/use-cases/responses-evaluation.ipynb
-retrieved_at: 2026-07-16
-fetch_method: WebFetch of registry.yaml + the four selected notebooks (all listed above) on raw.githubusercontent.com (GitHub is fetchable)
+retrieved_at: 2026-12-21
+pinned_commit: e072c7cf5ba84d0a63ca509ecb797e194715c4e9
+fetch_method: sparse blobless clone (--depth 50 --filter=blob:none --sparse); registry.yaml parsed with python3 -I (archived flags, tags, paths); intro cells of the listed notebooks read via git show; existence of every listed path checked at HEAD
 pull_status: fetched
-verify: notebooks evolve; re-pull the specific .ipynb before building against it, and confirm current model IDs / tool schemas
+verify: notebooks pin model IDs and tool schemas that move. Re-pull the specific file before building against it and re-check `archived:` in registry.yaml
 ---
 
-# openai/openai-cookbook — selected notebooks
+# openai/openai-cookbook — curated live entries
 
-> Provenance: `fetched` (2026-07-16) from the repo `registry.yaml` and four
-> notebooks (GitHub raw is fetchable). Curated to the four topics this repo cares
-> about — **Responses API, File Search, Agents SDK, Evals** — not the whole cookbook.
+> Provenance: `fetched` 2026-12-21 at `e072c7c` (last commit 2026-12-17). 23 commits since
+> `dad23fd` (2026-12-07, used by the docs-summary refresh). The previous version of this
+> file (2026-07-16) had no commit pin. Paths only. Nothing is copied.
 
-## What it is
+Official OpenAI examples (MIT), indexed by `registry.yaml` and published at
+`developers.openai.com/cookbook`. **Active.** The registry holds 329 entries, of which
+**204 are `archived: true`**. Archived files stay in the tree but are no longer listed or
+maintained, so always check the flag.
 
-Official OpenAI example code + guides (Python-first, principles language-agnostic).
-Navigable at `cookbook.openai.com`; every example is indexed in the repo's
-`registry.yaml` (title + `path` under `examples/`). MIT-licensed. This snapshot
-pulls only the notebooks relevant to the relay/BIFL stack.
+## Change since the last pull: all four previously selected notebooks are archived
 
-## Selected notebooks (the four tracks)
+| Previously selected | Status at `e072c7c` |
+|---|---|
+| `examples/File_Search_Responses.ipynb` | archived |
+| `examples/responses_api/responses_example.ipynb` | archived |
+| `examples/agents_sdk/parallel_agents.ipynb` | archived |
+| `examples/evaluation/use-cases/responses-evaluation.ipynb` (Evals API) | archived |
 
-### 1. File Search — `examples/File_Search_Responses.ipynb`
-**Doing RAG on PDFs using File Search in the Responses API.** Distilled:
+Also archived: `responses_api_tool_orchestration.ipynb`, `reasoning_items.ipynb`,
+`agents_sdk/evaluate_agents.ipynb`, `deep_research_api/introduction_to_deep_research_api_agents.ipynb`,
+and `evaluation/Building_resilient_prompts_using_an_evaluation_flywheel.md`.
+**No live entry covers file search or vector stores** with the Responses API. For BIFL's
+`file_search` pattern, use the openai-python SDK and the API reference, not the cookbook.
 
-```python
-# 1) hosted vector store
-vector_store = client.vector_stores.create(name=store_name)
+## Live entries worth knowing (all `archived` unset, all present at HEAD)
 
-# 2) upload + attach files (OpenAI chunks/embeds/indexes automatically)
-file_response = client.files.create(file=open(file_path, "rb"), purpose="assistants")
-client.vector_stores.files.create(vector_store_id=vector_store.id, file_id=file_response.id)
+**Responses API**
+- `articles/per_run_spending_controller_responses_api.md` (2026-08-17): per-run token and
+  cost budget around `responses.create`. This is the closest live match to the relay's
+  "budget per relay key" idea.
+- `examples/skills_in_api.ipynb` (2026-02-10): hosted skills with the shell tool (uses `gpt-6.3-astra`).
+- `examples/gpt-5/codex_prompting_guide.ipynb` (2026-02-25): Responses API with compaction.
 
-# 3) single call = retrieval + generation via the file_search tool
-response = client.responses.create(
-    input=query,
-    model="gpt-4o-mini",
-    tools=[{
-        "type": "file_search",
-        "vector_store_ids": [vector_store_id],
-        "max_num_results": k,
-    }],
-)
-```
-No external vector DB / manual chunking. The notebook validates retrieval quality
-(Recall@5 / MRR / MAP over a generated QA set). **Most directly relevant to BIFL's
-`bifl.search`/`fetch`.**
+**Embeddings** (old but still live; models in them are dated)
+- `examples/Using_embeddings.ipynb`, `examples/Semantic_text_search_using_embeddings.ipynb`,
+  `examples/Embedding_long_inputs.ipynb` (chunking with tiktoken).
 
-### 2. Responses API — `examples/responses_api/responses_example.ipynb`
-**Web Search and State with the Responses API.** Distilled:
+**Agents SDK** (all use v0 `from agents import ...`, see `agents-sdk/openai-agents-sdk.md`)
+- `examples/agents_sdk/session_memory.ipynb`: sessions and short-term memory.
+- `examples/agents_sdk/building_reliable_agents_memory_compaction.ipynb` (2026-05-01): memory,
+  compaction and sandbox.
+- `examples/agents_sdk/agent_improvement_loop.ipynb` (2026-05-12): traces to Promptfoo evals to Codex.
 
-```python
-# basic
-response = client.responses.create(model="gpt-4o-mini", input="tell me a joke")
-text = response.output[0].content[0].text
+**MCP / ChatGPT plugins**
+- `examples/partners/AWS/chatgpt_agents_sdk_aws_agentcore_cookbook/notebooks/chatgpt_agents_sdk_aws_agentcore_cookbook.ipynb`
+  (2026-09-03): a ChatGPT plugin exposing **read-only** MCP tools and connecting a private tool
+  server through "OpenAI Secure MCP Tunnel", with a widget and evals. It is the nearest
+  architecture to the relay's `/mcp`.
+- `examples/partners/harness_aware_plugin_evals/harness_aware_plugin_evals.ipynb` (2026-09-23):
+  evaluating a plugin or MCP server at three levels of harness fidelity.
+- `examples/chatgpt/workspace_agents/workspace-agents-api-trigger.ipynb` (2026-06-18).
 
-# chain turns with server-side state
-response_two = client.responses.create(
-    model="gpt-4o-mini",
-    input="tell me another",
-    previous_response_id=response.id,   # continue; reuse the same id to fork/branch
-)
-
-# hosted web_search tool (model decides when to call it; output carries URL citations)
-response = client.responses.create(
-    model="gpt-4o",
-    input="What's the latest news about AI?",
-    tools=[{"type": "web_search"}],
-)
-```
-Also multimodal input (`input_text` + `input_image`) in one request. State is managed
-server-side via `previous_response_id` (no manual history threading).
-
-### 3. Agents SDK — `examples/agents_sdk/parallel_agents.ipynb`
-**Parallel Agents with the OpenAI Agents SDK (Python).** Distilled:
-
-```python
-# Pattern A — asyncio fan-out over independent agents
-responses = await asyncio.gather(
-    *(Runner.run(agent, review_text) for agent in parallel_agents)
-)
-# results labeled + concatenated → meta-agent synthesizes
-
-# Pattern B — agents-as-tools, planner decides order
-meta_agent = Agent(
-    tools=[features_agent.as_tool(...), pros_cons_agent.as_tool(...)],
-    model_settings=ModelSettings(parallel_tool_calls=True),
-)
-```
-Primitives: `Agent`, `Runner.run()`, `.as_tool()`, `ModelSettings(parallel_tool_calls=True)`.
-Same primitive set as the JS SDK snapshot (`agents-sdk/openai-agents-js.md`).
-
-### 4. Evals — `examples/evaluation/use-cases/responses-evaluation.ipynb`
-
-> ⚠️ **DEPRECATION — provenance `web_verified` (2026-07-16), NOT `fetched`.**
-> The official OpenAI pages below **403 to automated fetch** in this environment (same as
-> the rest of `developers.openai.com`), so these dates are **web-verified from
-> official-domain results, not a verbatim fetched snapshot** — browser-confirm to promote
-> to `fetched`.
->
-> OpenAI is **deprecating the Evals platform**: **read-only 2026-10-31**, **shutdown
-> 2026-11-30**. **Datasets** is the recommended path for new work; a named
-> **"Moving from OpenAI Evals to Promptfoo"** migration guide exists. **Do NOT build fresh
-> relay-grading automation on the Evals API** — treat the snapshot below as a record of
-> the retiring pattern; target **Datasets** for anything new.
->
-> Official OpenAI sources (all on openai.com domains; all 403 automated fetch here):
-> - Read-only/shutdown dates: `https://developers.openai.com/api/docs/deprecations`
->   · `https://community.openai.com/t/deprecation-notice-evals-will-be-shut-down-on-november-30th-2026/1385537`
-> - Datasets replacement: `https://developers.openai.com/api/docs/guides/evaluation-getting-started`
-> - Promptfoo migration: `https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo`
-> - Evals platform status: `https://developers.openai.com/api/docs/guides/evals`
-
-**Evaluate new models against stored Responses API logs (Evals API — retiring).** Distilled:
-
-```python
-# define the eval over logged responses
-eval_obj = client.evals.create(
-    name="Code QA Eval",
-    data_source_config={"type": "logs"},        # reference stored responses
-    testing_criteria=[{
-        "type": "score_model",
-        "model": "o3",                            # grader model
-        "input": [ ... system/user message objects ... ],
-        "range": [1, 7],
-        "pass_threshold": 5.5,
-    }],
-)
-
-# run A: score existing logged responses
-client.evals.runs.create(eval_id=eval_obj.id, data_source={"type": "responses"})
-
-# run B: regenerate with a candidate model, reusing logged inputs
-client.evals.runs.create(
-    eval_id=eval_obj.id,
-    data_source={"model": "gpt-4.1-mini", "type": "...", "item_reference": "..."},
-)
-# results dashboard at run.report_url
-```
-Key idea: reuse **production logs** as the eval dataset instead of hand-building one.
-The *technique* is still sound; the *Evals API surface shown here is retiring* (see the
-deprecation banner) — port the same idea onto **Datasets** for new relay-grading work.
-
-## Other notable entries in `registry.yaml` (pointers, not pulled)
-
-- Responses: `responses_api/responses_api_tool_orchestration.ipynb` (multi-tool RAG routing),
-  `responses_api/reasoning_items.ipynb`.
-- Agents: `agents_sdk/multi-agent-portfolio-collaboration/…`, `agents_sdk/evaluate_agents.ipynb`,
-  `agents_sdk/agent_improvement_loop.ipynb`, `deep_research_api/introduction_to_deep_research_api_agents.ipynb`.
-- Evals: the full `examples/evaluation/use-cases/` family (regression, tools, web-search,
-  structured-outputs, MCP evaluation), `evaluation/Building_resilient_prompts_using_an_evaluation_flywheel.md`.
-- Workspace agents: `examples/chatgpt/workspace_agents/workspace-agents-api-trigger.ipynb`
-  (see also `workspace-agents/workspace-agent-trigger-runs.md` — the official page snapshot).
+**Evals to Promptfoo**
+- `examples/evaluation/moving-from-openai-evals-to-promptfoo.md` (2026-06-03): manual
+  recreation of evals in Promptfoo. The spec (@84a02f9) says the Evals API shut down 2026-11-30
+  and links this guide. Earlier notes here recommended "Datasets", based on web search only.
+  The spec does not mention it, so treat it as unverified.
 
 ## Relevance to this repo (ChatGPT Team Relay / BIFL)
 
-- **File Search notebook** is the closest template for `bifl.search`/`fetch` (hosted
-  vector store + `file_search` tool, no external DB).
-- **Responses API** state model (`previous_response_id`) + hosted `web_search` mirror
-  what the relay proxies.
-- **Agents parallel** patterns port to the Node path (`agents-sdk/openai-agents-js.md`).
-- **Evals-over-logs** is a good pattern for grading relay output without a bespoke
-  dataset — but implement it on **Datasets**, since the Evals API is retiring (shutdown
-  2026-11-30). The stored-logs-as-eval-set idea carries over; the API surface changes.
-
-## Verify / TODO
-
-- Re-pull the specific `.ipynb` before implementing — notebooks pin model IDs
-  (`gpt-4o-mini`, `o3`, `gpt-4.1-mini`) and tool schemas that move.
-- `data_source` shape for regeneration runs (`item_reference`) is abbreviated here;
-  confirm exact fields from the live notebook when wiring an eval.
-- **Before building any new eval automation:** confirm the current **Datasets** API
-  (the Evals platform goes read-only 2026-10-31, shuts down 2026-11-30) — do not pin new
-  work to the deprecated `client.evals.*` surface.
+- **Reference only.** Nothing here is a dependency.
+- The AgentCore plugin notebook and the harness-aware plugin evals are the only live entries
+  aimed at the relay's primary path (an MCP server packaged as a ChatGPT plugin). Read
+  them for tool annotations, auth and eval patterns. Whether "Secure MCP Tunnel" applies to a
+  publicly hosted server like `ai.lafiel.me/mcp` is **unverified**.
+- The file-search template used for BIFL is now archived. It still documents a valid
+  pattern, but it is no longer maintained.
