@@ -15,9 +15,11 @@ It reports three things:
   1. served-but-absent   -- a path the relay serves that OpenAI does not. Either a
                             deliberate alias (which MUST rewrite via upstream_path,
                             see app/routes/images.py) or a route that can only 404.
-  2. deprecation drift   -- a path OpenAI marks deprecated that the relay does not,
+  2. retired upstream    -- a path OpenAI has switched off, which `deprecated: true`
+                            alone cannot distinguish from one still answering.
+  3. deprecation drift   -- a path OpenAI marks deprecated that the relay does not,
                             or the reverse.
-  3. coverage            -- endpoint groups OpenAI serves that the relay does not,
+  4. coverage            -- endpoint groups OpenAI serves that the relay does not,
                             as a capability-gap view.
 
 The /v1 trap
@@ -36,12 +38,14 @@ Usage
 
     python scripts/audit_upstream_paths.py /tmp/op/api_reference/openapi.transformed.yml
 
-Exits non-zero if deprecation drift is found; served-but-absent paths and coverage
-gaps are reported but do not fail, since both are often deliberate.
+Exits non-zero if a retired path is still served or deprecation drift is found;
+served-but-absent paths and coverage gaps are reported but do not fail, since both
+are often deliberate.
 """
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -62,6 +66,69 @@ def _strip_v1(path: str) -> str:
 def _group(path: str) -> str:
     """Top-level segment, e.g. /v1/videos/{id}/content -> /videos."""
     return "/" + path.strip("/").split("/")[0]
+
+
+# OpenAI states a *shutdown* in prose, not in the `deprecated` flag. Two carriers,
+# both seen in openai-openapi@84a02f9:
+#   - an `x-openai-enum-deprecations` entry keyed by the path (only /v1/videos today)
+#   - the operation's own description ("Image variations retired on May 12, 2026.
+#     Requests return HTTP 410.")
+# `deprecated: true` is set for both the still-working and the switched-off, so it
+# cannot tell them apart. That is why the 2026-12-08 audit marked dead routes as
+# merely deprecated instead of reporting that they had been off for three months.
+_RETIRED_PROSE = re.compile(
+    r"(?:shut down on|retired on|retired\b)[^.]{0,60}|returns? HTTP 410",
+    re.IGNORECASE,
+)
+
+
+def _enum_deprecations(doc: dict) -> dict[str, str]:
+    """Every `x-openai-enum-deprecations` entry in the document, by enum value.
+
+    Keys are mostly model ids; only path-shaped keys matter here. They carry the
+    `/v1` prefix, unlike the keys of `paths:`, so callers must try both spellings.
+    """
+    found: dict[str, str] = {}
+
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "x-openai-enum-deprecations" and isinstance(value, dict):
+                    for enum_value, body in value.items():
+                        message = body.get("message", "") if isinstance(body, dict) else str(body)
+                        if message:
+                            found.setdefault(str(enum_value), message)
+                walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(doc)
+    return found
+
+
+def _retirement_notice(spec: dict, path: str, enum_deps: dict[str, str]) -> str | None:
+    """A stated shutdown for `path`, or None. Quotes the source text verbatim."""
+    for spelling in (path, f"/v1{path}"):
+        message = enum_deps.get(spelling)
+        if message:
+            return message.strip()
+
+    # A shutdown is stated once, on the group root ("The Videos API shut down..."),
+    # so /videos/{video_id} carries no notice of its own. Inherit it, and say that
+    # the notice was inherited rather than quote it as if it named this path.
+    for spelling, message in enum_deps.items():
+        root = spelling[3:] if spelling.startswith("/v1/") else spelling
+        if root.startswith("/") and path.startswith(root.rstrip("/") + "/"):
+            return f"{message.strip()}  [inherited from {spelling}]"
+
+    for method in METHODS:
+        operation = (spec["paths"].get(path) or {}).get(method) or {}
+        for field in ("description", "summary"):
+            match = _RETIRED_PROSE.search(operation.get(field) or "")
+            if match:
+                return match.group(0).strip()
+    return None
 
 
 def _deprecated_methods(doc: dict, path: str) -> set[str]:
@@ -105,6 +172,26 @@ def main(spec_path: str) -> int:
         print(f"   {p}  ->  {_strip_v1(p)}")
     print("   Each must be a deliberate alias that rewrites via upstream_path, or it 404s.\n")
 
+    enum_deps = _enum_deprecations(spec)
+    retired = []
+    for p in proxied:
+        up = _strip_v1(p)
+        if up not in official:
+            continue
+        notice = _retirement_notice(spec, up, enum_deps)
+        if notice:
+            retired.append((p, notice))
+
+    print(f"== served but RETIRED upstream ({len(retired)})")
+    for p, notice in retired:
+        print(f"   {p}: {notice}")
+    if not retired:
+        print("   none — every served path is still answering upstream.")
+    else:
+        print("   These are switched off, not merely deprecated. Delete the routes, as")
+        print("   realtime was; marking them deprecated leaves callers hitting a dead API.")
+    print()
+
     drift = []
     for p in proxied:
         up = _strip_v1(p)
@@ -135,7 +222,7 @@ def main(spec_path: str) -> int:
     for g in gaps:
         print(f"   {g:34} {official_groups[g]:3} paths")
 
-    return 1 if drift else 0
+    return 1 if (drift or retired) else 0
 
 
 if __name__ == "__main__":
