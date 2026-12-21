@@ -10,8 +10,8 @@ source_urls:
   - https://developers.openai.com/api/docs/deprecations
   - https://community.openai.com/t/deprecation-notice-evals-will-be-shut-down-on-november-30th-2026/1385537
   - https://github.com/openai/openai-cookbook/blob/main/examples/evaluation/moving-from-openai-evals-to-promptfoo.md
-fetched: 2026-12-08
-fetch_method: openai-openapi master @21ddab3 parsed with python-yaml and diffed against the 2026-07-14 baseline (all /evals* and /fine_tuning/alpha/graders/* operations, CreateEvalRequest, CreateEvalRunRequest, Grader* schemas); openai/evals README re-fetched raw (HEAD 8eac7a7, unchanged); openai-cookbook @dad23fd blobless clone for registry.yaml + the Promptfoo migration guide; WebSearch for the deprecations-page timeline (developers.openai.com is blocked to automated fetch).
+fetched: 2026-12-21
+fetch_method: openai-openapi master @21ddab3 parsed with python-yaml and diffed against the 2026-07-14 baseline (all /evals* and /fine_tuning/alpha/graders/* operations, CreateEvalRequest, CreateEvalRunRequest, Grader* schemas); openai/evals README re-fetched raw (HEAD 8eac7a7, unchanged); openai-cookbook @dad23fd blobless clone for registry.yaml + the Promptfoo migration guide; WebSearch for the deprecations-page timeline (developers.openai.com is blocked to automated fetch). · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: grep -n "Evals API for November 30, 2026" openapi.yaml  # every /evals* operation now carries deprecated: true
 ---
@@ -19,6 +19,8 @@ verify: grep -n "Evals API for November 30, 2026" openapi.yaml  # every /evals* 
 # Evals
 
 > Provenance: Endpoint list and deprecation text come from `openai-openapi` @`21ddab3` (fetched 2026-12-08), diffed against July; the read-only date (2026-10-31) and announcement date (2026-06-03) are **web-verified only** (WebSearch summary of the developers.openai.com deprecations page and an OpenAI community notice). The `openai/evals` README was re-fetched and is unchanged since July.
+
+> **Update 2026-12-21 (spec @84a02f9) — correction:** the graders endpoints (`/fine_tuning/alpha/graders/run` and `/validate`) are **now marked deprecated**. They went with self-serve fine-tuning, which shut down **2026-12-15**. The "graders are not deprecated" line below was true on 2026-12-08 and is no longer. For eval gates, use Promptfoo or plain pytest assertions; the open-source `openai/evals` repo is unaffected.
 
 ## What it is
 

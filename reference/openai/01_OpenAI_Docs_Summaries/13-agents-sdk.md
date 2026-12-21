@@ -11,8 +11,8 @@ source_urls:
   - https://github.com/openai/openai-agents-js
   - https://github.com/openai/openai-openapi
   - https://developers.openai.com/api/docs/guides/agents-api/overview
-fetched: 2026-12-08
-fetch_method: openai-agents-python — tag list via git ls-remote; v0.26.2 README + src/agents/__init__.py (raw); v1.0.0-alpha.5 (commit 3536410) blobless clone for README, MIGRATION.md, pyproject.toml, docs/v1/*, native/codex/README.md; PyPI JSON API for released versions. openai-agents-js tags via git ls-remote (@openai/agents@0.23.1). Hosted Agents API from openai-openapi master @21ddab3 (all /agents* operations + request schemas, parsed with python-yaml). developers.openai.com guides are linked from those sources but blocked to fetch here.
+fetched: 2026-12-21
+fetch_method: openai-agents-python — tag list via git ls-remote; v0.26.2 README + src/agents/__init__.py (raw); v1.0.0-alpha.5 (commit 3536410) blobless clone for README, MIGRATION.md, pyproject.toml, docs/v1/*, native/codex/README.md; PyPI JSON API for released versions. openai-agents-js tags via git ls-remote (@openai/agents@0.23.1). Hosted Agents API from openai-openapi master @21ddab3 (all /agents* operations + request schemas, parsed with python-yaml). developers.openai.com guides are linked from those sources but blocked to fetch here. · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: pip install "openai-agents==0.26.2" && python -c "from agents import Agent, Runner, function_tool, FileSearchTool, WebSearchTool, handoff, SQLiteSession; print('ok')"  # v0 stable; v1 alpha installs only from GitHub release wheels and imports from openai_agents
 ---
@@ -20,6 +20,12 @@ verify: pip install "openai-agents==0.26.2" && python -c "from agents import Age
 # Agents SDK
 
 > Provenance: SDK facts are from `openai-agents-python` tags `v0.26.2` (latest on PyPI, 2026-12-01) and `v1.0.0-alpha.5` (GitHub tag, 2026-12-07; **not on PyPI**), read 2026-12-08. The hosted Agents API section is from `openai-openapi` @`21ddab3`; none of `/agents*` existed in the July baseline spec.
+
+> **Update 2026-12-21:**
+> - Python `openai-agents` stable is now **0.28.0** (PyPI, 2026-12-18). The v1 line is at **v1.0.0-alpha.7** (GitHub tag only).
+> - JS `@openai/agents` is **0.24.0**.
+> - Hosted Agents API (spec @84a02f9) gained **outcome evaluations**: `GET /agents/sessions/{session_id}/outcomes/{outcome_id}/evaluations` (+ `/{evaluation_id}`), listed in turn order including pending ones.
+> - `examples/agents` still pins `openai-agents>=0.21,<0.22`. Bumping it needs a test run first.
 
 ## What it is
 Two OpenAI agent surfaces now exist, and since July they have diverged:

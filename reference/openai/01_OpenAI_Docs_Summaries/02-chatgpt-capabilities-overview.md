@@ -19,9 +19,10 @@ source_urls:
   - https://openai.com/index/introducing-images-2-6/
   - https://openai.com/index/devday-2026-recap/
   - https://variety.com/2026/digital/news/openai-shutting-down-sora-video-disney-1236698277/
+  - https://www.macrumors.com/2026/12/11/openai-gpt-6-3-astra/
   - https://www.marktechpost.com/2026/09/29/openai-launches-dots-always-on-gpt-6-astra-agents-that-work-from-their-own-cloud-computers/
-fetched: 2026-12-08
-fetch_method: WebSearch only (incl. domain-restricted searches on help.openai.com / openai.com). Direct fetch of openai.com / help.openai.com / chatgpt.com is still 403, so this is built from Help Center and openai.com titles/snippets surfaced in search, plus third-party corroboration where flagged.
+fetched: 2026-12-21
+fetch_method: WebSearch only (incl. domain-restricted searches on help.openai.com / openai.com). Direct fetch of openai.com / help.openai.com / chatgpt.com is still 403, so this is built from Help Center and openai.com titles/snippets surfaced in search, plus third-party corroboration where flagged. · 2026-12-21 — WebSearch for GPT-6.3 Astra (2026-12-11) and spec @84a02f9 model descriptions
 pull_status: web_verified
 verify: Open the linked help.openai.com articles and chatgpt.com/pricing to confirm plan gating, prices, limits and model names — these change monthly. Several items retire on 2026-12-11 (three days after this refresh); re-check after that date.
 ---
@@ -29,6 +30,8 @@ verify: Open the linked help.openai.com articles and chatgpt.com/pricing to conf
 # ChatGPT Capabilities Overview
 
 > Provenance: compiled 2026-12-08 from OpenAI Help Center / openai.com pages located via WebSearch (not directly fetchable here) plus third-party roundups; anything resting only on third-party sources is flagged "verify at source".
+
+> **Update 2026-12-21 (web-verified only):** **GPT-6.3 Astra** became the ChatGPT flagship on **2026-12-11**, rolling out to Plus, Pro, Business, Edu and Enterprise. Coverage says it takes audio and video input directly. It is also in the API as `gpt-6.3-astra` (now the spec's example model, see `06-responses-api.md`). The Dec 11 retirements of custom GPTs and legacy voice were due the same day. Usage-limit and pricing claims come from secondary sources and are unverified.
 
 ## What it is
 ChatGPT is OpenAI's consumer/enterprise assistant product (web, mobile, desktop) — distinct from the OpenAI API. Since **2026-07-09** it is organised around two modes, **Chat** (quick answers) and **Work** (an agent that turns a goal into finished deliverables), alongside **Codex** in the desktop app; OpenAI has said it plans to merge Chat and Work (no date). Tiers: Free, Go, Plus, Pro, Business, Enterprise, Edu (plus ChatGPT for Healthcare workspaces). The Team plan is now **ChatGPT Business** (the Help Center publishes "ChatGPT Business release notes"). Third-party pricing pages also list **Pro at $100 / $200 / $500** and a **Business Premium** seat — verify at chatgpt.com/pricing.

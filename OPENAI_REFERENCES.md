@@ -4,7 +4,7 @@ Everything you need, pulled from OpenAI's GitHub and developer docs. Kept simple
 on purpose: single agent + function tools + file search. No guardrails/handoffs
 yet (add later if the project grows).
 
-> **Last refreshed 2026-12-08.** Versions checked against PyPI and GitHub tags;
+> **Last refreshed 2026-12-21.** Versions checked against PyPI and GitHub tags;
 > doc links against the refreshed summaries in
 > `reference/openai/01_OpenAI_Docs_Summaries/` (developers/help.openai.com block
 > automated fetch, so open links in a browser before relying on exact wording).
@@ -13,37 +13,34 @@ Python note: `openai` 3.x needs **Python 3.10+**; you run 3.12/3.13. Pinned
 `openai>=3.0,<4.0` everywhere, including `examples/agents/`: `openai-agents`
 0.21.0+ declares `openai>=3.0,<4`, so the old separate-virtualenv exception is gone.
 
-### SDK status (checked on PyPI, 2026-12-08)
+### SDK status (checked on PyPI and GitHub tags, 2026-12-21)
 
 **OpenAI Python SDK (`openai`)**
-- Current release: **3.66.0**, published 2026-12-07. The previous release, 3.65.0, was published 2026-12-05.
+- Current release: **3.74.1**, published 2026-12-18 (3.66.0 was current at the 2026-12-08 refresh).
 - Python: >=3.10. Repo pin: `>=3.0,<4.0`.
 
 **OpenAI Agents SDK, Python (`openai-agents`)**
-- Current stable release: **0.26.2**, published 2026-12-01. Python >=3.10; requires `openai>=3.0,<4`.
-- `1.0.0-alpha.*` exists separately as GitHub tags. Do not move to it from stable without testing: v1 changes the import from `agents` to `openai_agents`.
+- Current stable release: **0.28.0**, published 2026-12-18. Python >=3.10; requires `openai>=3.48,<4`.
+- `1.0.0-alpha.*` (now alpha.7) exists separately as GitHub tags. Do not move to it from stable without testing: v1 changes the import from `agents` to `openai_agents`.
 - Repo pin in `examples/agents`: `>=0.21,<0.22`.
 
 **Other SDKs**
 
 | Package | Current | Repo pin |
 |---|---|---|
-| `openai` (Node SDK) | v7.71.0 | — |
-| `@openai/agents` (JS) | v0.23.1 | — |
-| `mcp` (MCP Python SDK, used by `/mcp`) | 2.3.0 | `>=2.3,<3.0` |
+| `openai` (Node SDK) | v7.80.0 | — |
+| `@openai/agents` (JS) | v0.24.0 | — |
+| `mcp` (MCP Python SDK, used by `/mcp`) | 2.4.0 (2026-12-18) | `>=2.3,<3.0` |
 
-> **Spot-check 2026-12-21** (read from shallow clones at HEAD, not from PyPI; the
-> numbers above are the 2026-12-08 PyPI check and have not been re-run):
-> `openai-node` is **7.80.0** (2026-12-19) and its `engines.node` floor is now
-> **>= 22.0.0**, not Node 20 — see `reference/openai/node-sdk/openai-node.md`.
-> `openai-agents` is **0.28.0** (2026-12-18) and declares **`openai>=3.48.0,<4`**,
-> not `openai>=3.0,<4`; the `examples/agents` pin of `>=0.21,<0.22` is what keeps
-> this repo's `openai>=3.0,<4.0` consistent, so raise both together or neither.
-> `openai-cli` is **v1.66.1** (2026-12-20); `tiktoken` **0.14.0**; Codex CLI
-> **rust-v0.179.0**.
-
+> Notes from the 2026-12-21 clone sweep (#89): `openai-node` 7.x requires **Node.js >= 22**
+> (`engines.node`). `openai-agents` 0.28.0 declares **`openai>=3.48.0,<4`**; the
+> `examples/agents` pin of `>=0.21,<0.22` is what keeps this repo's `openai>=3.0,<4.0`
+> consistent, so raise both together or neither. Also current: `openai-cli` v1.66.1,
+> `tiktoken` 0.14.0 (no `gpt-6` model mapping yet), Codex CLI `rust-v0.179.0`.
 
 ---
+
+> **2026-12-22 reference reconciliation:** see the [pinned official repository inventory and engineering lessons](reference/openai/upstream-reference-review-20261222.md). This is a documentation-only review, not a dependency upgrade, production capability claim, or corpus refresh. Earlier narrative claims require current authoritative verification before operational use.
 
 ## 1. Official GitHub repos
 
@@ -107,7 +104,7 @@ response = client.responses.create(
 print(response.output_text)
 ```
 
-The relay's own `DEFAULT_MODEL` is still `gpt-5.5`. That is a separate setting, so change it in `render.yaml` / `app/core/config.py` only on purpose.
+The relay's effective `DEFAULT_MODEL` is deployment configuration, not an upstream SDK fact. Check the authorized runtime settings separately; this reference review does not change the model or environment.
 
 **Official SDK — embeddings:**
 ```python
@@ -191,14 +188,18 @@ Migration references:
 
 ### Retired or retiring — summary
 
-| Surface | Status (2026-12-08) | Use instead |
+| Surface | Status (2026-12-21) | Use instead |
 |---|---|---|
 | Assistants API (`/assistants`, `/threads`) | Sunset 2026-08-26; no longer available | Responses API + Vector Stores, or the hosted Agents API |
-| Evals API / Dashboard Evals (`/evals*`) | Shut down 2026-11-30 | Promptfoo (cookbook guide above); graders (`/fine_tuning/alpha/graders/*`) are not deprecated |
-| Custom GPTs + custom Actions | Retire 2026-12-11; Actions do not migrate | A plugin backed by an MCP server — this relay's `/mcp` |
+| Evals API / Dashboard Evals (`/evals*`) | Shut down 2026-11-30 | Promptfoo (cookbook guide above) or pytest assertions. The graders endpoints were deprecated with fine-tuning (below) |
+| Custom GPTs + custom Actions | Retired 2026-12-11; Actions did not migrate | A plugin backed by an MCP server — this relay's `/mcp` |
 | Realtime `POST /v1/realtime/sessions` | Removed from the relay (404 upstream) | Browser WebRTC with `/v1/realtime/client_secrets` |
 | Models `gpt-5`, `o3` (+ mini/nano/pro) | Shut down 2026-12-11 | `gpt-5.5` or the GPT-6 family |
 | Models `gpt-4o`, `gpt-4.1` (+ mini) | Shut down 2027-01-14 | as above |
+| Self-serve fine-tuning (`/fine_tuning/*`, incl. graders) | Shut down 2026-12-15; existing fine-tuned models serve until their base model shuts down | No direct replacement named |
+| Videos API + Sora models (`/videos*`, `sora-2*`) | Shut down 2026-09-24 | None. The relay still serves `/v1/videos*`, marked deprecated |
+| Image models `gpt-image-1` / `-1.5` / `-1-mini`; `gpt-image-2` | Shut down 2026-10-23 / 2026-12-01; `gpt-image-2` on 2027-02-10 | `gpt-image-2.6-sunburst` or `-flare` |
+| Legacy `POST /completions` | Base models shut down 2026-09-28 | Responses API |
 
 ## 5. Keep-it-simple path (personal project)
 
@@ -247,7 +248,7 @@ Dated commit pins for referenced OpenAI upstream repositories (pointer-only; not
 - `reference/manifests/openai_upstream_pins_20260814.json`
 - `reference/openai/upstream-clone-pins-20260815.md` (batch 2: sites, node, cli, evals, tiktoken, codex, python, codex-action, plugins, developers-for-claude, developers-for-cursor, retrieval-plugin)
 - `reference/manifests/openai_upstream_pins_20260815.json`
-- `reference/manifests/openai_upstream_pins_20261208.json` **(current)** — consolidates both
+- `reference/manifests/openai_upstream_pins_20261208.json` — consolidates both
   batches into one file and refreshes every pin. 12 of the 14 repositories had moved in the
   ~4 months the earlier pins went unrefreshed; `openai/evals` and `openai/chatgpt-retrieval-plugin`
   were unchanged because upstream is dormant, not because verification failed.
@@ -257,6 +258,8 @@ Dated commit pins for referenced OpenAI upstream repositories (pointer-only; not
   `openai-node`, `openai-cli`, `codex` and `openai-python` had all moved in 13 days;
   `evals` and `tiktoken` had not. Per-repo `verified_at` says which pins that sweep
   re-verified and which still date from 2026-12-08.
+  Companion API diff for 2026-12-08 → 2026-12-21:
+  `reference/openai/api-surface-delta-20261208-to-20261221.md`.
 
 ## OpenAI Skills & Plugins Resource Pack
 

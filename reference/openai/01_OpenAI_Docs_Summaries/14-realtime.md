@@ -14,8 +14,8 @@ source_urls:
   - https://openai.com/index/introducing-gpt-realtime/
   - https://github.com/openai/openai-openapi
   - https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml
-fetched: 2026-12-08
-fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — /realtime/* and new /live/* operations, Live* schemas, ModelIdsLive, realtime model enums + x-openai-enum-deprecations, event-type strings, webhook names — diffed against the July baseline (a327690). GPT-Live launch date, pricing and Live-vs-Realtime positioning web-searched (developers.openai.com / openai.com blocked to automated fetch). Relay facts read from the working tree (git log, app/api/tools_api.py).
+fetched: 2026-12-21
+fetch_method: Parsed openai-openapi openapi.yaml (master @21ddab3, info.version 2.3.0) with python-yaml — /realtime/* and new /live/* operations, Live* schemas, ModelIdsLive, realtime model enums + x-openai-enum-deprecations, event-type strings, webhook names — diffed against the July baseline (a327690). GPT-Live launch date, pricing and Live-vs-Realtime positioning web-searched (developers.openai.com / openai.com blocked to automated fetch). Relay facts read from the working tree (git log, app/api/tools_api.py). · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nE '^  /(realtime|live)/|gpt-live-1|gpt-realtime-2\.1'
 ---
@@ -23,6 +23,8 @@ verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/
 # Realtime (and Live)
 
 > Provenance: Paths, schemas, model enums, shutdown dates and event names come from the openai-openapi spec (@21ddab3) fetched 2026-12-08. GPT-Live launch timing, pricing and the "Live vs Realtime" framing are web-searched (secondary/doc-snippet sources) and flagged where used. The July version's relay section described `app/routes/realtime.py`, which no longer exists.
+
+> **Update 2026-12-21 (spec @84a02f9):** new Live model **`gpt-live-1.2`** (now the spec's Live session example). **`gpt-live-1`** and **`gpt-realtime-2`** have an announced shutdown of **2027-06-01**. `gpt-realtime-2025-08-25` is gone from the spec. The relay still has no realtime or live routes, by design.
 
 ## What it is
 The **Realtime API** is OpenAI's low-latency, event-driven interface for speech-to-speech (and speech-to-text) with a realtime model: open a persistent connection, stream audio/text up, receive audio/text/transcript deltas back. Since July a second voice API exists alongside it — the **Live API** (`/live/sessions`, models `gpt-live-1` / `gpt-live-1.1`) — which separates the voice front-end from task execution via **delegation** (see below). Realtime is **not** deprecated: all nine `/realtime/*` paths remain, none marked `deprecated`.

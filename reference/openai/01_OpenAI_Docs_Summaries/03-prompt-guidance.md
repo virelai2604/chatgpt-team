@@ -12,8 +12,8 @@ source_urls:
   - https://developers.openai.com/api/docs/guides/reasoning-best-practices
   - https://github.com/openai/openai-cookbook
   - https://raw.githubusercontent.com/openai/openai-cookbook/main/examples/gpt4-1_prompting_guide.ipynb
-fetched: 2026-12-08
-fetch_method: openai-cookbook blobless clone @dad23fd (2026-12-07) — registry.yaml read for prompting-guide entries and archived flags; GPT-4.1 guide content carried from the July fetch (notebook unchanged in path, now archived). openai-openapi @21ddab3 grepped for reasoning-effort enum, saved-prompt deprecation and model shutdown dates. GPT-5.5 / GPT-6 prompt guidance is WebSearch-only (developers.openai.com and openai.com refuse automated fetch from this environment, 2026-12-08).
+fetched: 2026-12-21
+fetch_method: openai-cookbook blobless clone @dad23fd (2026-12-07) — registry.yaml read for prompting-guide entries and archived flags; GPT-4.1 guide content carried from the July fetch (notebook unchanged in path, now archived). openai-openapi @21ddab3 grepped for reasoning-effort enum, saved-prompt deprecation and model shutdown dates. GPT-5.5 / GPT-6 prompt guidance is WebSearch-only (developers.openai.com and openai.com refuse automated fetch from this environment, 2026-12-08). · 2026-12-21 — WebSearch for GPT-6.3 Astra (2026-12-11) and spec @84a02f9 model descriptions
 pull_status: web_verified
 verify: Open https://developers.openai.com/api/docs/guides/prompt-guidance (model switcher) in a browser; cookbook check — git show HEAD:registry.yaml | grep -B2 -A12 "Prompting Guide"
 ---
@@ -21,6 +21,8 @@ verify: Open https://developers.openai.com/api/docs/guides/prompt-guidance (mode
 # Prompt Guidance
 
 > Provenance (2026-12-08): The authoritative prompting guidance has moved off the cookbook into the model-switchable **Prompt guidance** page on developers.openai.com — web-verified only (search excerpts, not full text). Cookbook facts (archived flags) and API facts (effort enum, shutdowns, saved-prompt deprecation) are fetched. The GPT-4.1 / o-series techniques below are retained as **historical**; downgraded `pull_status` from `fetched` to `web_verified` because the current-model content is search-derived.
+
+> **Update 2026-12-21:** **`gpt-6.3-astra`** (released 2026-12-11, web-verified) is now the model the spec names in its `model` descriptions, replacing `gpt-6.2-astra`. No new prompting guide was found in the cookbook. Saved prompts are now fully removed: `prompt` on `POST /responses` returns HTTP 400 `saved_prompts_deprecated` (spec @84a02f9).
 
 ## What it is
 OpenAI's prompt guidance now lives in three places:

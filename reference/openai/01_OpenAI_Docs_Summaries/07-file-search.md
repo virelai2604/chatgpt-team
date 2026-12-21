@@ -7,8 +7,8 @@ source_urls:
   - https://github.com/openai/openai-openapi
   - https://github.com/openai/openai-cookbook
   - https://developers.openai.com/api/docs/guides/tools-file-search
-fetched: 2026-12-08
-fetch_method: openai-openapi master @21ddab3 (info.version 2.3.0) parsed with python-yaml on 2026-12-08 and diffed schema-by-schema (FileSearchTool, FileSearchToolCall, RankingOptions, HybridSearchOptions, VectorStoreSearchRequest/ResultItem/ResultsPage, AssistantToolsFileSearch, chunking schemas) against the 2026-07-14 baseline spec. Supported-file-type / embedding prose still comes from the July cookbook mirror (oai_docs/tool-file-search.txt) + July web search — not re-verified; developers.openai.com remains blocked to automated fetch.
+fetched: 2026-12-21
+fetch_method: openai-openapi master @21ddab3 (info.version 2.3.0) parsed with python-yaml on 2026-12-08 and diffed schema-by-schema (FileSearchTool, FileSearchToolCall, RankingOptions, HybridSearchOptions, VectorStoreSearchRequest/ResultItem/ResultsPage, AssistantToolsFileSearch, chunking schemas) against the 2026-07-14 baseline spec. Supported-file-type / embedding prose still comes from the July cookbook mirror (oai_docs/tool-file-search.txt) + July web search — not re-verified; developers.openai.com remains blocked to automated fetch. · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: In an account with an API key, run POST /v1/vector_stores/{id}/search and confirm the response is object=vector_store.search_results.page with data[].content[].text; separately confirm a .jsonl upload to a vector store is rejected.
 ---
@@ -16,6 +16,8 @@ verify: In an account with an API key, run POST /v1/vector_stores/{id}/search an
 # File Search
 
 > Provenance: Field names and shapes below are from `openai/openai-openapi` `openapi.yaml` @`21ddab3` (fetched 2026-12-08). Diff vs July: **no field added or removed** in any file-search / vector-store-search schema — only doc links moved to `developers.openai.com` and `type`/`object` constants changed from `enum:[x]` to `const: x` (wire-identical). Supported-file-type and embedding prose is still the July 2026 reading of the cookbook mirror + web search; not re-verified.
+
+> **Update 2026-12-21 (spec @84a02f9):** File Search schemas unchanged; `FileSearchTool.type` only became a documented constant. Every `/threads*` operation is now also marked deprecated ("The Assistants API shut down on August 26, 2026"), so the whole Assistants surface is formally retired. Use Responses + Vector Stores.
 
 ## What it is
 File Search is a **hosted (server-side) RAG tool**. You upload files, add them to a **Vector Store**, and OpenAI automatically parses, chunks, embeds, and indexes them. At query time the model retrieves relevant chunks via hybrid semantic + keyword search — you write no retrieval, chunking, or embedding code. It is exposed two ways: as a built-in tool in the **Responses API**, in the legacy **Assistants API**, and as a raw **Vector Store search endpoint** (`POST /v1/vector_stores/{id}/search`). Assistants API is deprecated (shutdown was scheduled for 2026-08-26 per the July pass; `/assistants` and `/threads` are still in spec @21ddab3 but marked `deprecated: true` — do not build on them); new work should use the Responses API + Vector Stores (or the Agents API, `13-agents-sdk.md`).

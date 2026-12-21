@@ -8,8 +8,8 @@ source_urls:
   - https://platform.openai.com/docs/guides/responses
   - https://github.com/openai/openai-openapi
   - https://developers.openai.com/api/docs/guides/agents-api/multi-agent
-fetched: 2026-12-08
-fetch_method: openai-openapi master @21ddab3 (info.version 2.3.0) fetched 2026-12-08 and parsed with python-yaml — resolved POST /responses -> CreateResponse (allOf), Response, ResponseStreamEvent, Tool, IncludeEnum, OutputItem/InputItem, BetaCreateResponse; diffed field-by-field against the July baseline spec (a327690, 2026-07-14). Model shutdown dates from the spec's model-deprecation notes. developers.openai.com / platform.openai.com still blocked to automated fetch here; no web-only facts added this pass.
+fetched: 2026-12-21
+fetch_method: openai-openapi master @21ddab3 (info.version 2.3.0) fetched 2026-12-08 and parsed with python-yaml — resolved POST /responses -> CreateResponse (allOf), Response, ResponseStreamEvent, Tool, IncludeEnum, OutputItem/InputItem, BetaCreateResponse; diffed field-by-field against the July baseline spec (a327690, 2026-07-14). Model shutdown dates from the spec's model-deprecation notes. developers.openai.com / platform.openai.com still blocked to automated fetch here; no web-only facts added this pass. · 2026-12-21 — re-diffed openai-openapi @84a02f9 against @21ddab3 (python-yaml, schema/field level)
 pull_status: fetched
 verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml | grep -nE '^  /responses'  # expect 12 entries incl. ?beta=true variants
 ---
@@ -17,6 +17,12 @@ verify: curl -sS https://raw.githubusercontent.com/openai/openai-openapi/master/
 # Responses API
 
 > Provenance: Request/response fields, tool types and stream events below are extracted from the openai-openapi spec at commit `21ddab3` (`info.version: 2.3.0`, fetched 2026-12-08) — `POST /responses` (`operationId: createResponse`, body `$ref CreateResponse`, 200 `$ref Response`) — and diffed against the 2026-07-14 baseline. Doc links inside the spec now point at `developers.openai.com/api/...` (were `platform.openai.com/docs/...`). Model availability is spec-derived; per-model tool support is not re-verified.
+
+> **Update 2026-12-21 (spec @84a02f9):**
+> - Spec example model is now **`gpt-6.2-sol`** for `POST /responses` and **`gpt-6.3-astra`** on the `Response` object and in `model` descriptions.
+> - `prompt` (saved prompts) is now fully removed: it returns HTTP 400 with `error.code: saved_prompts_deprecated`.
+> - `Tool` union: **added** `clock` (`ClockToolParam`, no options) and `video_read` (`ResponseVideoReadTool`: reads metadata, frames and audio from video references in user messages, with an `execution` setting). **Removed** `local_shell` (`LocalShellToolParam`); use the `shell` tool.
+> - No request or response fields were added or removed; other changes are description text.
 
 ## What it is (vs Chat Completions)
 The Responses API (`POST /v1/responses`) is OpenAI's recommended agentic primitive for new projects. Versus Chat Completions it: (a) takes a single flexible `input` (string or typed item list) instead of a `messages` array; (b) keeps server-side conversation state via `store` + `previous_response_id` (or `conversation`), so you don't resend history; (c) exposes OpenAI-hosted **built-in tools** (web search, file search, code interpreter, image generation, computer use, shell, MCP, programmatic tool calling) in the same call; and (d) returns a structured `output` array of typed items plus an SDK-only `output_text` convenience string. Chat Completions (`/chat/completions`) remains in the spec. For an OpenAI-hosted agent loop with managed sessions, the spec now also has a separate **Agents API** (`/agents/*`) — see `13-agents-sdk.md`.

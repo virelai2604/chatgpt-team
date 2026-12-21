@@ -37,6 +37,10 @@ current/model/API/pricing/availability/connector/tool detail.
 >   now in the spec, with `gpt-6.2-astra` as the example model. gpt-5, o3 and
 >   others shut down 2026-12-11; gpt-4o and gpt-4.1 shut down 2027-01-14. Custom
 >   GPTs (and with them Custom GPT Actions) retire 2026-12-11.
+> - **2026-12-21 refresh:** `gpt-6.3-astra` (released 2026-12-11) is now the
+>   spec's example model. Self-serve fine-tuning, graders included, shut down
+>   2026-12-15. The graders line written on 2026-12-08 was already wrong
+>   13 days later.
 >
 > Treat every model/pricing line as perishable.
 
@@ -58,6 +62,10 @@ current/model/API/pricing/availability/connector/tool detail.
   July baseline @a327690 (162 → 261 paths, none removed), and checked SDK tags
   openai-python v3.66.0, openai-node v7.71.0, openai-agents-python v0.26.2 /
   v1.0.0-alpha.5, openai-agents-js v0.23.1.
+- The 2026-12-21 refresh re-diffed `openai-openapi` @84a02f9 against @21ddab3
+  (261 → 272 paths) at schema and field level, and checked openai-python 3.74.1,
+  openai-node 7.80.0, openai-agents 0.28.0 / v1.0.0-alpha.7, @openai/agents
+  0.24.0. Summaries 01, 04 and 12 were not re-checked and keep 2026-12-08.
 
 ## Contents
 
