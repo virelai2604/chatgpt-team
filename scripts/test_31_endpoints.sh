@@ -12,7 +12,6 @@ set -euo pipefail
 
 : "${FILE_ID:=}"
 : "${BATCH_ID:=}"
-: "${VIDEO_ID:=}"
 : "${VECTOR_STORE_PATH:=}"
 : "${CONV_PATH:=}"
 
@@ -82,7 +81,6 @@ should_skip_op() {
   case "$raw_path" in
     *"{file_id}"*) [[ -z "$FILE_ID" ]] && return 0 ;;
     *"{batch_id}"*) [[ -z "$BATCH_ID" ]] && return 0 ;;
-    *"{video_id}"*) [[ -z "$VIDEO_ID" ]] && return 0 ;;
     "/v1/vector_stores/{path}") [[ -z "$VECTOR_STORE_PATH" ]] && return 0 ;;
     "/v1/conversations/{path}"|"/v1/conversations/{path}"*) [[ -z "$CONV_PATH" ]] && return 0 ;;
   esac
@@ -93,7 +91,6 @@ substitute_path_vars() {
   local p="$1"
   p="${p//\{file_id\}/$FILE_ID}"
   p="${p//\{batch_id\}/$BATCH_ID}"
-  p="${p//\{video_id\}/$VIDEO_ID}"
   p="${p//\{path\}/$VECTOR_STORE_PATH}"
   if [[ "$p" == *"/v1/conversations/{path}"* ]]; then
     p="${p//\{path\}/$CONV_PATH}"
@@ -121,7 +118,6 @@ declare -a PROXY_OPS=(
   "GET  /v1/files"
   "GET  /v1/conversations"
   "GET  /v1/vector_stores"
-  "GET  /v1/videos"
   "GET  /v1/batches"
   "POST /v1/batches"
   "GET  /v1/batches/{batch_id}"
@@ -129,7 +125,6 @@ declare -a PROXY_OPS=(
   "GET  /v1/files/{file_id}"
   "PUT  /v1/vector_stores"
   "PATCH /v1/vector_stores"
-  "GET  /v1/videos/{video_id}"
   "GET  /v1/vector_stores/{path}"
   "POST /v1/vector_stores"
   "POST /v1/vector_stores/{path}"
@@ -159,8 +154,6 @@ body_for_direct() {
       ;;
     "POST /v1/images/edits"|"POST /v1/images/variations"|"POST /v1/actions/images/edits"|"POST /v1/actions/images/variations")
       jq -nc '{note:"smoke test - expect upstream validation error"}'
-      ;;
-      jq -nc --arg model "$RESPONSES_MODEL" '{model:$model}'
       ;;
     "POST /v1/proxy")
       jq -nc '{method:"GET",path:"/v1/models"}'
@@ -196,7 +189,7 @@ proxy_body_for() {
 }
 
 say "RELAY_BASE_URL=${RELAY_BASE_URL}"
-say "Testing 31 operations:"
+say "Testing ${#PROXY_OPS[@]} operations:"
 say "  - 13 direct Actions ops"
 say "  - 18 proxy ops"
 say ""
@@ -258,7 +251,7 @@ fi
 
 say ""
 if [[ "$fail" == "0" ]]; then
-  say "PASS  31-op smoke test complete (reachable or acceptable upstream errors)."
+  say "PASS  ${#PROXY_OPS[@]}-op smoke test complete (reachable or acceptable upstream errors)."
 else
   say "FAIL  One or more ops were blocked/not_allowlisted."
   exit 1

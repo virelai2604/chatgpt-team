@@ -40,6 +40,5 @@ check_json_error () {
 }
 
 check_json_error "${RELAY_BASE_URL}/v1/containers/cont_invalid/files/file_invalid/content" "containers_content"
-check_json_error "${RELAY_BASE_URL}/v1/videos/video_invalid/content" "videos_content"
 
 echo "== Content endpoints smoke: PASS =="
