@@ -90,13 +90,10 @@ MAX_BODY_BYTES="${MAX_BODY_BYTES:-200000}"
 
 ENABLE_RESPONSES="${ENABLE_RESPONSES:-true}"
 ENABLE_FILES_UPLOAD="${ENABLE_FILES_UPLOAD:-false}"
-ENABLE_VIDEO="${ENABLE_VIDEO:-false}"
 
 EMBED_MODEL="${EMBED_MODEL:-text-embedding-3-small}"
 TEXT_MODEL="${TEXT_MODEL:-gpt-4.1-mini}"
 IMAGE_PROMPT="${IMAGE_PROMPT:-a small robot}"
-VIDEO_PROMPT="${VIDEO_PROMPT:-a cat running}"
-VIDEO_MODEL="${VIDEO_MODEL:-sora-2}"
 UPLOAD_PURPOSE="${UPLOAD_PURPOSE:-assistants}"
 
 PNG_1X1_B64="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII="
@@ -112,7 +109,6 @@ MODEL_ID=""
 FILE_ID=""
 RESPONSE_ID=""
 CONVERSATION_ID=""
-VIDEO_JOB_ID=""
 UPLOAD_ID=""
 PART_ID=""
 
@@ -303,14 +299,6 @@ chain_from_responses_create() {
   fi
 }
 
-chain_from_video_create() {
-  local vid; vid="$(json_get "id")"
-  if [[ -n "${vid}" ]]; then
-    VIDEO_JOB_ID="${vid}"
-    emit "CHAIN_VIDEO_JOB_ID=${VIDEO_JOB_ID}"
-  fi
-}
-
 chain_from_upload_create() {
   local uid; uid="$(json_get "id")"
   if [[ -n "${uid}" ]]; then
@@ -422,7 +410,7 @@ log "LOG_FILE=${LOG_FILE}"
 log "STDOUT_MIRROR=${STDOUT_MIRROR}"
 log "CURL_CONNECT_TIMEOUT=${CURL_CONNECT_TIMEOUT} CURL_MAX_TIME=${CURL_MAX_TIME} CURL_HTTP1=${CURL_HTTP1}"
 log "POLL_TIMEOUT_SEC=${POLL_TIMEOUT_SEC} POLL_INTERVAL_SEC=${POLL_INTERVAL_SEC} POLL_404_GRACE=${POLL_404_GRACE}"
-log "ENABLE_RESPONSES=${ENABLE_RESPONSES} ENABLE_FILES_UPLOAD=${ENABLE_FILES_UPLOAD} ENABLE_VIDEO=${ENABLE_VIDEO}"
+log "ENABLE_RESPONSES=${ENABLE_RESPONSES} ENABLE_FILES_UPLOAD=${ENABLE_FILES_UPLOAD}"
 
 # 1) Health + discovery
 run_step_json "Health" "GET" "${BASE_URL}/health"
@@ -519,14 +507,7 @@ else
 fi
 
 
-# 11) Actions videos (non-5xx expected)
-if [[ "${ENABLE_VIDEO}" == "true" ]]; then
-  run_step_json "Actions video generations" "POST" "${BASE_URL}/v1/actions/videos/generations" \
-    '{"prompt":"'"${VIDEO_PROMPT}"'","model":"__invalid_model__","size":"720x1280","seconds":4}' \
-    true
-else
-  record_skip "Actions video generations"
-fi
+# 11) (was Actions videos; the Videos API shut down on 2026-09-24 and the routes are gone)
 
 # 12) Actions upload flow (non-5xx expected)
 run_step_json "Actions upload create" "POST" "${BASE_URL}/v1/actions/uploads" \

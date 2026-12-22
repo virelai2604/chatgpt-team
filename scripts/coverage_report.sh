@@ -182,11 +182,6 @@ heuristic_bucket() {
     return
   fi
 
-  if [[ "$method" == "POST" && ( "$path" == "/v1/videos" || "$path" == "/v1/videos/generations" || "$path" == "/v1/videos/{video_id}/remix" ) ]]; then
-    echo "WRAPPER_VIDEOS_MULTIPART"
-    return
-  fi
-
   # Proxy candidates (JSON surfaces likely safe to proxy, but not allowlisted today)
   if [[ "$path" == "/v1/batches" || "$path" == "/v1/batches/{batch_id}" || "$path" == "/v1/batches/{batch_id}/cancel" ]]; then
     echo "PROXY_CANDIDATE_BATCHES"
@@ -205,11 +200,6 @@ heuristic_bucket() {
 
   if [[ "$path" == "/v1/vector_stores" && ( "$method" == "PUT" || "$method" == "PATCH" || "$method" == "DELETE" ) ]]; then
     echo "PROXY_CANDIDATE_VECTOR_STORES_ROOT_WRITE"
-    return
-  fi
-
-  if [[ "$path" == "/v1/videos/generations" || "$path" == "/v1/videos/{video_id}/remix" ]]; then
-    echo "PROXY_CANDIDATE_VIDEOS"
     return
   fi
 
@@ -289,8 +279,8 @@ main() {
 
   for b in ACTIONS_DIRECT PROXY_HARNESS \
            PROXY_CANDIDATE_BATCHES PROXY_CANDIDATE_FILES_META PROXY_CANDIDATE_FILES_DELETE \
-           PROXY_CANDIDATE_VECTOR_STORES_ROOT_WRITE PROXY_CANDIDATE_CONVERSATIONS PROXY_CANDIDATE_VIDEOS \
-           WRAPPER_FILES_UPLOAD WRAPPER_UPLOADS_RESUMABLE WRAPPER_STREAM WRAPPER_IMAGES_MULTIPART WRAPPER_VIDEOS_MULTIPART \
+           PROXY_CANDIDATE_VECTOR_STORES_ROOT_WRITE PROXY_CANDIDATE_CONVERSATIONS \
+           WRAPPER_FILES_UPLOAD WRAPPER_UPLOADS_RESUMABLE WRAPPER_STREAM WRAPPER_IMAGES_MULTIPART \
            EXCLUDE_BINARY EXCLUDE_WILDCARD EXCLUDE_LEGACY EXCLUDE_META_V1 EXCLUDE_COLON_PATH UNKNOWN; do
     local n
     n="$(awk -F'\t' -v B="$b" '$1==B{c++} END{print c+0}' "$out")"
